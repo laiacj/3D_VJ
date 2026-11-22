@@ -1,33 +1,51 @@
 using UnityEngine;
 
-public class ControlTrineo : MonoBehaviour
+public class SledController : MonoBehaviour
 {
-    public float velocidad = 5f;
-    public float velocidadVertical = 3f;
-    public float giro = 90f;
+    [Header("Movement")]
+    public float forwardSpeed = 15f;
+
+    [Header("Turning (max degrees)")]
+    public float maxYawAngle = 40f;      // Nose left/right
+    public float maxPitchAngle = 30f;    // Nose up/down
+    public float maxRollAngle = 45f;     // Sideways tilt (visual only)
+
+    [Header("Smoothing")]
+    public float smoothing = 3f;         // Higher = more responsive
 
     Rigidbody rb;
-    float avance, rotar, vertical;
+    float inputX, inputY;
+    float yaw, pitch, roll;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        rb.useGravity = false;
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
     }
 
     void Update()
     {
-        avance = Input.GetAxis("Vertical");
-        rotar = Input.GetAxis("Horizontal");
-
-        vertical = 0f;
-        if (Input.GetKey(KeyCode.Q)) vertical = 1f;
-        if (Input.GetKey(KeyCode.E)) vertical = -1f;
+        // GetAxis (not Raw) already adds a little smoothing on press/release
+        inputX = Input.GetAxis("Horizontal");
+        inputY = Input.GetAxis("Vertical");
     }
 
     void FixedUpdate()
     {
-        rb.velocity = transform.forward * avance * velocidad
-                    + Vector3.up * vertical * velocidadVertical;
-        rb.angularVelocity = Vector3.up * rotar * giro * Mathf.Deg2Rad;
+        float targetYaw = inputX * maxYawAngle;
+        float targetPitch = inputY * maxPitchAngle * -1f;
+        float targetRoll = -inputX * maxRollAngle;
+
+        float t = smoothing * Time.fixedDeltaTime;
+        yaw = Mathf.Lerp(yaw, targetYaw, t);
+        pitch = Mathf.Lerp(pitch, targetPitch, t);
+        roll = Mathf.Lerp(roll, targetRoll, t);
+
+        Quaternion rotation = Quaternion.Euler(pitch, yaw, roll);
+        rb.MoveRotation(rotation);
+
+        rb.velocity = rotation * Vector3.forward * forwardSpeed;
+        rb.angularVelocity = Vector3.zero;
     }
 }
