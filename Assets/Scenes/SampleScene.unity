@@ -1431,15 +1431,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7905864920071891551, guid: bdfcb529799320b45aa29f35ea838ab8,
         type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1929513902}
-    - targetCorrespondingSourceObject: {fileID: 7905864920071891551, guid: bdfcb529799320b45aa29f35ea838ab8,
-        type: 3}
-      insertIndex: -1
       addedObject: {fileID: 1929513906}
     - targetCorrespondingSourceObject: {fileID: 7905864920071891551, guid: bdfcb529799320b45aa29f35ea838ab8,
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 1929513905}
+    - targetCorrespondingSourceObject: {fileID: 7905864920071891551, guid: bdfcb529799320b45aa29f35ea838ab8,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1929513908}
   m_SourcePrefab: {fileID: 100100000, guid: bdfcb529799320b45aa29f35ea838ab8, type: 3}
 --- !u!1001 &1795680854
 PrefabInstance:
@@ -1678,18 +1678,6 @@ GameObject:
     type: 3}
   m_PrefabInstance: {fileID: 1794867726}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1929513902
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1929513901}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6839a7a7951a35e4f9d24b707045048e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!4 &1929513903 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7420972232289759461, guid: bdfcb529799320b45aa29f35ea838ab8,
@@ -1744,6 +1732,21 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2, y: 2.5, z: 10.5}
   m_Center: {x: 0, y: 1, z: 3.5}
+--- !u!114 &1929513908
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1929513901}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a639ecdfc46e0f84e94932665cc9c189, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  invulnerabilityTime: 1
+  currentHealth: 0
 --- !u!1 &1946742243 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1216127879520472731, guid: e43b87eec9181834094b5883f6858f76,
@@ -1783,12 +1786,131 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 1130309313}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2061879408
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2061879410}
+  - component: {fileID: 2061879409}
+  m_Layer: 0
+  m_Name: GrinchSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2061879409
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2061879408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c2611b8b91ad934997df84c86562090, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sled: {fileID: 1929513903}
+  grinchPrefab: {fileID: 6686349860842139631, guid: 8c71d7de1be342b469ae0d4ed1f7e8a4,
+    type: 3}
+  spawnInterval: 1.5
+  spawnDistance: 80
+  spawnRange: {x: 12, y: 8}
+  lifetime: 15
+--- !u!4 &2061879410
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2061879408}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 51.525307, y: 4.1829677, z: 121.90906}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &2109055053 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6901139296978759150, guid: 2159f826a7fb5944b8baff7839d55f5b,
     type: 3}
   m_PrefabInstance: {fileID: 1613637136}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &8233924284165954561
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3371553107661251836, guid: 9b7df63bd5975fe4d8faa4c3f37f9882,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 52.172886
+      objectReference: {fileID: 0}
+    - target: {fileID: 3371553107661251836, guid: 9b7df63bd5975fe4d8faa4c3f37f9882,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.11595726
+      objectReference: {fileID: 0}
+    - target: {fileID: 3371553107661251836, guid: 9b7df63bd5975fe4d8faa4c3f37f9882,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 116.24767
+      objectReference: {fileID: 0}
+    - target: {fileID: 3371553107661251836, guid: 9b7df63bd5975fe4d8faa4c3f37f9882,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 3371553107661251836, guid: 9b7df63bd5975fe4d8faa4c3f37f9882,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 3371553107661251836, guid: 9b7df63bd5975fe4d8faa4c3f37f9882,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3371553107661251836, guid: 9b7df63bd5975fe4d8faa4c3f37f9882,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3371553107661251836, guid: 9b7df63bd5975fe4d8faa4c3f37f9882,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: -90
+      objectReference: {fileID: 0}
+    - target: {fileID: 3371553107661251836, guid: 9b7df63bd5975fe4d8faa4c3f37f9882,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3371553107661251836, guid: 9b7df63bd5975fe4d8faa4c3f37f9882,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8005673176118755497, guid: 9b7df63bd5975fe4d8faa4c3f37f9882,
+        type: 3}
+      propertyPath: m_Name
+      value: GrinchExplosion
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9b7df63bd5975fe4d8faa4c3f37f9882, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1802,3 +1924,5 @@ SceneRoots:
   - {fileID: 1234299808}
   - {fileID: 83930472}
   - {fileID: 1496531551}
+  - {fileID: 2061879410}
+  - {fileID: 8233924284165954561}
