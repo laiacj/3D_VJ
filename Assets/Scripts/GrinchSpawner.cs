@@ -7,10 +7,10 @@ public class GrinchSpawner : MonoBehaviour
     public GameObject grinchPrefab;
 
     [Header("Spawn settings")]
-    public float spawnInterval = 5f;   // Seconds between spawns
+    public float spawnInterval = 15f;   // Seconds between spawns
     public float spawnDistance = 80f;    // How far ahead of the sled
     public Vector2 spawnRange = new Vector2(12f, 8f); // Max X/Y offset from the sled
-    public float lifetime = 15f;         // Seconds before auto-destroy
+    public float lifetime = 5f;         // Seconds before auto-destroy
 
     float timer;
 
@@ -41,8 +41,5 @@ public class GrinchSpawner : MonoBehaviour
 
         GrinchEnemy enemy = grinch.GetComponent<GrinchEnemy>();
         if (enemy != null) enemy.target = sled;
-
-        Destroy(grinch, lifetime);
-        Destroy(grinch, lifetime); // Cleanup so they don't pile up
     }
 }
