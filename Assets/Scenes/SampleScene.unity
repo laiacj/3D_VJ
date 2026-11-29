@@ -480657,6 +480657,10 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 1929513905}
+    - targetCorrespondingSourceObject: {fileID: 7905864920071891551, guid: bdfcb529799320b45aa29f35ea838ab8,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1929513908}
   m_SourcePrefab: {fileID: 100100000, guid: bdfcb529799320b45aa29f35ea838ab8, type: 3}
 --- !u!1001 &1795159658
 PrefabInstance:
@@ -518296,6 +518300,21 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2, y: 2.5, z: 10.5}
   m_Center: {x: 0, y: 1, z: 3.5}
+--- !u!114 &1929513908
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1929513901}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a639ecdfc46e0f84e94932665cc9c189, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  invulnerabilityTime: 1
+  currentHealth: 0
 --- !u!1001 &1929806563
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -556181,6 +556200,57 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 1918809387}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2061879408
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2061879410}
+  - component: {fileID: 2061879409}
+  m_Layer: 0
+  m_Name: GrinchSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2061879409
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2061879408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c2611b8b91ad934997df84c86562090, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sled: {fileID: 1929513903}
+  grinchPrefab: {fileID: 6686349860842139631, guid: 8c71d7de1be342b469ae0d4ed1f7e8a4,
+    type: 3}
+  spawnInterval: 5
+  spawnDistance: 120
+  spawnRange: {x: 12, y: 8}
+  lifetime: 15
+--- !u!4 &2061879410
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2061879408}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 51.525307, y: 4.1829677, z: 121.90906}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2062047460
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -579388,3 +579458,4 @@ SceneRoots:
   - {fileID: 1242984596}
   - {fileID: 482628900}
   - {fileID: 948430410}
+  - {fileID: 2061879410}
