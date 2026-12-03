@@ -102,4 +102,13 @@ public class SledController : MonoBehaviour
         Gizmos.color = Color.red;
         Gizmos.DrawWireCube(transform.position, hitboxSize);
     }
+
+    public void Teleport(Vector3 targetPosition)
+    {
+        rail = targetPosition;
+        Offset = Vector2.zero;
+        SmoothInput = Vector2.zero;
+        transform.position = rail;
+        transform.rotation = Quaternion.identity;
+    }
 }
