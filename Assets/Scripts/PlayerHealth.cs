@@ -1,19 +1,30 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class PlayerHealth : MonoBehaviour
 {
     public int maxHealth = 100;
-    public float invulnerabilityTime = 1f; // Short grace period after a hit
+    public float invulnerabilityTime = 1f;
+    public CheckpointManager checkpointManager;
 
     public int currentHealth;
 
     float lastHitTime = -999f;
+    Vector3 posicionInicial;
+    SledController sled;
     [HideInInspector] public bool invulnerable;   // Set by the barrel roll shield
 
     void Start()
     {
         currentHealth = maxHealth;
+        sled = GetComponent<SledController>();
+
+        // Incluye startHeight si SledController está en el trineo
+        posicionInicial = transform.position;
+        if (sled != null)
+            posicionInicial.y += sled.startHeight;
+
+        if (checkpointManager == null)
+            checkpointManager = FindObjectOfType<CheckpointManager>();
     }
 
     public void TakeDamage(int amount)
@@ -26,13 +37,23 @@ public class PlayerHealth : MonoBehaviour
         Debug.Log("Health: " + currentHealth);
 
         if (currentHealth <= 0)
-            Die();
+            Respawn();
     }
 
-    void Die()
+    void Respawn()
     {
-        // Temporary: reload the scene. Replace with a Game Over screen later.
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        currentHealth = maxHealth;
+        lastHitTime = Time.time;
+
+        Transform ultimo = checkpointManager != null ? checkpointManager.GetUltimoCheckpoint() : null;
+        Vector3 destino = ultimo != null ? ultimo.position : posicionInicial;
+
+        if (sled != null)
+            sled.Teleport(destino);
+        else
+            transform.position = destino;
+
+        Physics.SyncTransforms();
     }
 
     void OnGUI()
