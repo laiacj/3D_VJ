@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class GrinchEnemy : MonoBehaviour
+public class GrinchEnemy : MonoBehaviour, IDamageable
 {
     enum State { Spawning, Chasing, Vanishing }
 
@@ -32,6 +32,9 @@ public class GrinchEnemy : MonoBehaviour
 
     [Header("Attack")]
     public int damage = 10;
+
+    [Header("Health")]
+    public int health = 20;   // 2 laser shots
 
     [HideInInspector] public Transform target; // Set by the spawner
 
@@ -239,6 +242,21 @@ public class GrinchEnemy : MonoBehaviour
             Destroy(fx, 3f);
         }
 
+        Destroy(gameObject);
+    }
+
+    public void TakeHit(int damage)
+    {
+        if (state == State.Vanishing) return;
+
+        health -= damage;
+        if (health > 0) return;
+
+        if (explosionPrefab != null)
+        {
+            GameObject fx = Instantiate(explosionPrefab, transform.position, Quaternion.identity);
+            Destroy(fx, 3f);
+        }
         Destroy(gameObject);
     }
 }
