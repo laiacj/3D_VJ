@@ -1,58 +1,160 @@
+using System.Collections;
 using UnityEngine;
 
 public class JackEnemy : MonoBehaviour
 {
-    [Header("Chase")]
-    public float chaseSpeed = 22f;      // Keep it above the sled's forwardSpeed
-    public float acceleration = 10f;
-    public float turnSpeed = 2.5f;      // Lower = wider curves, easier to dodge
+    [Header("Position relative to the sled")]
+    public float distance = 45f;                       // Fixed distance ahead of the sled (Z)
+    public Vector2 moveRange = new Vector2(6f, 3f);    // Where Jack can stand (X/Y around the rail center)
+    public float moveSmoothTime = 0.8f;                // Higher = slower slide
+    public float turnSpeed = 3f;
 
-    [Header("Attack")]
+    [Header("Behaviour")]
+    public float firstDelay = 2f;
+    public int minThrowsPerMove = 2;
+    public int maxThrowsPerMove = 3;
+    public float throwCooldown = 2f;                   // Wait after each throw
+    public float moveCooldown = 1.5f;                  // Wait after each move
+
+    [Header("Throw")]
+    public GameObject giftPrefab;
+    public Transform throwPoint;                       // Optional: the hand. If empty, uses Jack's position
+    public float throwReleaseDelay = 0.6f;             // Seconds into the animation when the gift leaves the hand
+    public float giftSpeed = 35f;
+    public float aimSpread = 1.5f;                     // Random error so it can be dodged
     public int damage = 10;
-    public GameObject explosionPrefab;
+    public GameObject giftHitEffectPrefab;
 
-    [Header("Life")]
-    public float lifetime = 15f;
+    [Header("Animator")]
+    public string throwTrigger = "Throw";
+    public string moveTrigger = "Move";
 
-    [HideInInspector] public Transform target; // Set by the spawner
+    [HideInInspector] public Transform target;        // Set by the spawner
 
-    float currentSpeed;
+    Animator animator;
+    SledController sledController;
+    Vector2 slot;           // Current position relative to the rail center
+    Vector2 currentXY;
+    Vector2 velocityXY;
+    bool initialized;
+    public float giftScale = 2f;
+
+    void Awake()
+    {
+        Rigidbody rb = GetComponent<Rigidbody>();
+        if (rb != null) { rb.useGravity = false; rb.isKinematic = true; }
+
+        animator = GetComponentInChildren<Animator>();
+        if (animator != null) animator.applyRootMotion = false;
+    }
 
     void Start()
     {
-        Destroy(gameObject, lifetime);
+        if (target != null) sledController = target.GetComponent<SledController>();
+        StartCoroutine(Behaviour());
+    }
+
+    Vector3 RailCenter()
+    {
+        Vector2 o = sledController != null ? sledController.Offset : Vector2.zero;
+        return target.position - new Vector3(o.x, o.y, 0f);
     }
 
     void Update()
     {
         if (target == null) return;
 
-        currentSpeed = Mathf.MoveTowards(currentSpeed, chaseSpeed, acceleration * Time.deltaTime);
+        Vector3 rail = RailCenter();
 
+        if (!initialized)
+        {
+            currentXY = new Vector2(transform.position.x, transform.position.y);
+            initialized = true;
+        }
+
+        // X/Y slide smoothly to the slot; Z is exact so the distance never changes
+        Vector2 targetXY = new Vector2(rail.x + slot.x, rail.y + slot.y);
+        currentXY = Vector2.SmoothDamp(currentXY, targetXY, ref velocityXY, moveSmoothTime);
+        transform.position = new Vector3(currentXY.x, currentXY.y, target.position.z + distance);
+
+        // Always look at the sled
         Vector3 dir = target.position - transform.position;
         if (dir.sqrMagnitude > 0.001f)
         {
             Quaternion look = Quaternion.LookRotation(dir);
             transform.rotation = Quaternion.Slerp(transform.rotation, look, turnSpeed * Time.deltaTime);
         }
-
-        transform.position += transform.forward * currentSpeed * Time.deltaTime;
     }
 
-    void OnTriggerEnter(Collider other)
+    IEnumerator Behaviour()
     {
-        PlayerHealth health = other.GetComponentInParent<PlayerHealth>();
-        if (health == null) return;
+        yield return new WaitForSeconds(firstDelay);
 
-        health.TakeDamage(damage);
-
-        if (explosionPrefab != null)
+        while (true)
         {
-            GameObject fx = Instantiate(explosionPrefab, transform.position,
-                                        Quaternion.identity, health.transform);
-            Destroy(fx, 3f);
-        }
+            if (target == null) yield break;
 
-        Destroy(gameObject);
+            int throws = Random.Range(minThrowsPerMove, maxThrowsPerMove + 1);
+            for (int i = 0; i < throws; i++)
+            {
+                Trigger(throwTrigger);
+                yield return new WaitForSeconds(throwReleaseDelay);
+                ThrowGift();
+                yield return new WaitForSeconds(throwCooldown);
+            }
+
+            PickNewSlot();
+            Trigger(moveTrigger);
+            yield return new WaitForSeconds(moveCooldown);
+        }
+    }
+
+    void PickNewSlot()
+    {
+        // Try to pick a spot that's clearly different from the current one
+        for (int i = 0; i < 10; i++)
+        {
+            Vector2 s = new Vector2(
+                Random.Range(-moveRange.x, moveRange.x),
+                Random.Range(-moveRange.y, moveRange.y));
+            if (Vector2.Distance(s, slot) > moveRange.x * 0.5f || i == 9)
+            {
+                slot = s;
+                return;
+            }
+        }
+    }
+
+    void Trigger(string name)
+    {
+        if (animator != null && !string.IsNullOrEmpty(name)) animator.SetTrigger(name);
+    }
+
+    void ThrowGift()
+    {
+        if (target == null || giftPrefab == null) return;
+
+        Vector3 origin = throwPoint != null ? throwPoint.position : transform.position;
+        Vector3 aim = PredictSledPosition(origin) + Random.insideUnitSphere * aimSpread;
+
+        GameObject g = Instantiate(giftPrefab, origin, Quaternion.identity);
+        g.transform.localScale *= giftScale;   
+        if (!g.TryGetComponent(out GiftProjectile gift)) gift = g.AddComponent<GiftProjectile>();
+
+        gift.hitEffectPrefab = giftHitEffectPrefab;
+        gift.Launch((aim - origin).normalized * giftSpeed, damage);
+    }
+
+    // Aim where the sled will be when the gift arrives
+    Vector3 PredictSledPosition(Vector3 origin)
+    {
+        float speed = sledController != null ? sledController.forwardSpeed : 0f;
+        Vector3 predicted = target.position;
+        for (int i = 0; i < 4; i++)
+        {
+            float t = Vector3.Distance(origin, predicted) / giftSpeed;
+            predicted = target.position + Vector3.forward * speed * t;
+        }
+        return predicted;
     }
 }
