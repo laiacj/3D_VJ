@@ -9,6 +9,7 @@ public class PlayerHealth : MonoBehaviour
     public int currentHealth;
 
     float lastHitTime = -999f;
+    [HideInInspector] public bool invulnerable;   // Set by the barrel roll shield
 
     void Start()
     {
@@ -17,6 +18,7 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(int amount)
     {
+        if (invulnerable) return;
         if (Time.time < lastHitTime + invulnerabilityTime) return;
 
         lastHitTime = Time.time;
