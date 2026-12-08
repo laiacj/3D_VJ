@@ -560057,7 +560057,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a639ecdfc46e0f84e94932665cc9c189, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 9000
+  maxHealth: 100
   invulnerabilityTime: 1
   checkpointManager: {fileID: 0}
   currentHealth: 0
