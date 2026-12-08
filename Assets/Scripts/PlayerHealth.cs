@@ -6,16 +6,27 @@ public class PlayerHealth : MonoBehaviour
     public float invulnerabilityTime = 1f;
     public CheckpointManager checkpointManager;
 
+    [Header("Lives")]
+    public int maxLives = 3;
+    public float respawnInvulnerability = 2f;   // Grace period after losing a life
+    public bool drawDebugLabel = false;         // Old OnGUI text; the HUD replaces it
+
     public int currentHealth;
+    public int lives;
+
+    [HideInInspector] public bool invulnerable;   // Set by the barrel roll shield
+
+    public bool IsGameOver { get; private set; }
 
     float lastHitTime = -999f;
+    float respawnShieldUntil;
     Vector3 posicionInicial;
     SledController sled;
-    [HideInInspector] public bool invulnerable;   // Set by the barrel roll shield
 
     void Start()
     {
         currentHealth = maxHealth;
+        lives = maxLives;
         sled = GetComponent<SledController>();
 
         // Incluye startHeight si SledController está en el trineo
@@ -29,15 +40,31 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(int amount)
     {
-        if (invulnerable) return;
+        if (IsGameOver || invulnerable) return;
         if (Time.time < lastHitTime + invulnerabilityTime) return;
+        if (Time.time < respawnShieldUntil) return;
 
         lastHitTime = Time.time;
         currentHealth = Mathf.Max(0, currentHealth - amount);
         Debug.Log("Health: " + currentHealth);
 
         if (currentHealth <= 0)
-            Respawn();
+            LoseLife();
+    }
+
+    void LoseLife()
+    {
+        lives--;
+
+        if (lives <= 0)
+        {
+            lives = 0;
+            IsGameOver = true;
+            return;
+        }
+
+        Respawn();
+        respawnShieldUntil = Time.time + respawnInvulnerability;
     }
 
     void Respawn()
@@ -58,6 +85,7 @@ public class PlayerHealth : MonoBehaviour
 
     void OnGUI()
     {
+        if (!drawDebugLabel) return;
         GUI.Label(new Rect(10, 10, 200, 30), "Health: " + currentHealth);
     }
 }

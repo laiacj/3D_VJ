@@ -41,6 +41,18 @@ public class SledWeapons : MonoBehaviour
     float nextBombTime;
     Texture2D crosshairTex;
 
+    [Header("Ammo")]
+    public int maxBombs = 12;
+    public float bombRegenTime = 4f;        // Seconds to recover 1 bomb (0 = never)
+    public bool drawCodeCrosshair = true;   // Turn off if you use your own crosshair image
+
+    public int bombsLeft;
+    float regenTimer;
+
+    // 1 = just fired, 0 = ready
+    public float BombCooldown01 =>
+        bombCooldown <= 0f ? 0f : Mathf.Clamp01((nextBombTime - Time.time) / bombCooldown);
+
     void Start()
     {
         if (sled == null)
@@ -54,7 +66,7 @@ public class SledWeapons : MonoBehaviour
         if (cam == null) Debug.LogWarning("SledWeapons: no camera with the MainCamera tag");
 
         crosshairTex = MakeCrosshair();
-
+        bombsLeft = maxBombs;
         beam = gameObject.AddComponent<LineRenderer>();
         beam.positionCount = 2;
         beam.useWorldSpace = true;
@@ -84,10 +96,16 @@ public class SledWeapons : MonoBehaviour
             FireLaser();
         }
 
-        if (Input.GetMouseButton(1) && Time.time >= nextBombTime)
+        if (Input.GetMouseButton(1) && bombsLeft > 0 && Time.time >= nextBombTime)
         {
             nextBombTime = Time.time + bombCooldown;
             StartCoroutine(BombBurst());
+        }
+
+        if (bombRegenTime > 0f && bombsLeft < maxBombs)
+        {
+            regenTimer += Time.deltaTime;
+            if (regenTimer >= bombRegenTime) { regenTimer = 0f; bombsLeft++; }
         }
 
         if (beamTimer > 0f)
@@ -161,6 +179,8 @@ public class SledWeapons : MonoBehaviour
     {
         for (int i = 0; i < bombsPerBurst; i++)
         {
+            if (bombsLeft <= 0) yield break;
+            bombsLeft--;
             SpawnBomb();
             yield return new WaitForSeconds(bombInterval);
         }
@@ -193,7 +213,7 @@ public class SledWeapons : MonoBehaviour
 
     void OnGUI()
     {
-        if (crosshairTex == null) return;
+        if (!drawCodeCrosshair || crosshairTex == null) return;
 
         Vector2 m = Input.mousePosition;
         float s = crosshairSize;

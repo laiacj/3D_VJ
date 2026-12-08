@@ -36,6 +36,8 @@ public class SledController : MonoBehaviour
     // Read by the camera
     public Vector2 Offset { get; private set; }
     public Vector2 SmoothInput { get; private set; }
+    public float RollCooldown01 =>
+    rollTimer >= 0f ? 1f : Mathf.Clamp01((nextRollTime - Time.time) / rollCooldown);
 
     Vector3 rail;
     PlayerHealth health;
