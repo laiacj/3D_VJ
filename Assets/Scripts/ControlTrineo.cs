@@ -2,19 +2,19 @@ using UnityEngine;
 
 public class SledController : MonoBehaviour
 {
-    [Header("Intro")]
-    public float startHeight = 50f;
-
     [Header("Movement")]
     public float forwardSpeed = 15f;
     public float lateralSpeed = 14f;
-    public Vector2 moveRange = new Vector2(10f, 6f);  // Max X/Y distance from the rail
+    public Vector2 moveRange = new Vector2(10f, 6f);
+
+    [Header("Intro")]
+    public float startHeight = 30f;
 
     [Header("Collision")]
     public Vector3 hitboxSize = new Vector3(1.5f, 0.8f, 2f);
     public int obstacleDamage = 10;
-    public bool ignoreTerrain = true;      // Terrain colliders don't block
-    public float groundTolerance = 0.3f;   // Colliders whose top is below the sled's bottom count as ground
+    public bool ignoreTerrain = true;
+    public float groundTolerance = 0.3f;
 
     [Header("Visual tilt (degrees)")]
     public float maxYawAngle = 25f;
@@ -24,6 +24,15 @@ public class SledController : MonoBehaviour
     [Header("Smoothing")]
     public float smoothing = 5f;
 
+    [Header("Barrel roll (Space)")]
+    public KeyCode rollKey = KeyCode.Space;
+    public float rollDuration = 0.7f;      // Seconds for the full 360
+    public float rollCooldown = 1.5f;      // Counted from the end of the roll
+    public float shieldExtraTime = 0.3f;   // Shield lasts a bit longer than the roll
+    public float rollDashBoost = 1.6f;     // Lateral speed multiplier during the roll
+    public float shieldRadius = 2.5f;
+    public Color shieldColor = new Color(0.3f, 0.8f, 1f, 0.3f);
+
     // Read by the camera
     public Vector2 Offset { get; private set; }
     public Vector2 SmoothInput { get; private set; }
@@ -31,6 +40,13 @@ public class SledController : MonoBehaviour
     Vector3 rail;
     PlayerHealth health;
     readonly Collider[] buffer = new Collider[32];
+
+    float rollTimer = -1f;     // -1 = not rolling
+    float rollDir = 1f;
+    float nextRollTime;
+    float shieldTimer;
+    GameObject shield;
+    Material shieldMat;
 
     void Start()
     {
@@ -44,6 +60,8 @@ public class SledController : MonoBehaviour
         health = GetComponent<PlayerHealth>();
         rail = transform.position;
         rail.y += startHeight;
+
+        CreateShield();
     }
 
     void Update()
@@ -51,10 +69,12 @@ public class SledController : MonoBehaviour
         Vector2 input = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"));
         SmoothInput = Vector2.Lerp(SmoothInput, input, smoothing * Time.deltaTime);
 
+        HandleBarrelRoll(input);
+
         rail.z += forwardSpeed * Time.deltaTime;
 
-        // Try each axis separately so you slide along walls instead of sticking
-        Vector2 move = SmoothInput * lateralSpeed * Time.deltaTime;
+        float speed = lateralSpeed * (rollTimer >= 0f ? rollDashBoost : 1f);
+        Vector2 move = SmoothInput * speed * Time.deltaTime;
         Vector2 offset = Offset;
 
         float newX = Mathf.Clamp(offset.x + move.x, -moveRange.x, moveRange.x);
@@ -66,15 +86,87 @@ public class SledController : MonoBehaviour
         Offset = offset;
         transform.position = rail + new Vector3(offset.x, offset.y, 0f);
 
-        // The rail keeps moving: if an obstacle ends up on top of us, take damage
+        // Obstacle damage (ignored automatically while the shield is on)
         if (Blocked(transform.position) && health != null)
             health.TakeDamage(obstacleDamage);
 
-        transform.rotation = Quaternion.Euler(
+        // Base tilt + extra 360 spin around the sled's own forward axis
+        Quaternion baseRot = Quaternion.Euler(
             -SmoothInput.y * maxPitchAngle,
              SmoothInput.x * maxYawAngle,
             -SmoothInput.x * maxRollAngle);
+
+        float spin = 0f;
+        if (rollTimer >= 0f)
+        {
+            float t = Mathf.Clamp01(rollTimer / rollDuration);
+            spin = -rollDir * 360f * Mathf.SmoothStep(0f, 1f, t);
+        }
+        transform.rotation = baseRot * Quaternion.AngleAxis(spin, Vector3.forward);
     }
+
+    // ---------- Barrel roll + shield ----------
+
+    void HandleBarrelRoll(Vector2 input)
+    {
+        if (rollTimer < 0f && Input.GetKeyDown(rollKey) && Time.time >= nextRollTime)
+        {
+            rollTimer = 0f;
+            // Roll toward the side you're steering; right by default
+            rollDir = Mathf.Abs(input.x) > 0.1f ? Mathf.Sign(input.x) : 1f;
+            shieldTimer = rollDuration + shieldExtraTime;
+        }
+
+        if (rollTimer >= 0f)
+        {
+            rollTimer += Time.deltaTime;
+            if (rollTimer >= rollDuration)
+            {
+                rollTimer = -1f;
+                nextRollTime = Time.time + rollCooldown;
+            }
+        }
+
+        bool shieldOn = shieldTimer > 0f;
+        if (shieldOn) shieldTimer -= Time.deltaTime;
+
+        if (health != null) health.invulnerable = shieldOn;
+
+        if (shield != null)
+        {
+            shield.SetActive(shieldOn);
+            if (shieldOn)
+            {
+                // Soft pulse and a fade-out at the end
+                float pulse = 1f + Mathf.Sin(Time.time * 20f) * 0.05f;
+                shield.transform.localScale = Vector3.one * shieldRadius * 2f * pulse;
+
+                Color c = shieldColor;
+                c.a *= Mathf.Clamp01(shieldTimer / 0.2f);
+                shieldMat.color = c;
+            }
+        }
+    }
+
+    void CreateShield()
+    {
+        shield = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        shield.name = "Shield";
+        Destroy(shield.GetComponent<Collider>());   // Visual only, must not block anything
+
+        shield.transform.SetParent(transform, false);
+        shield.transform.localPosition = Vector3.zero;
+
+        shieldMat = new Material(Shader.Find("Sprites/Default"));
+        shieldMat.color = shieldColor;
+        Renderer r = shield.GetComponent<Renderer>();
+        r.material = shieldMat;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        shield.SetActive(false);
+    }
+
+    // ---------- Collision ----------
 
     bool Blocked(Vector3 position)
     {
@@ -88,9 +180,9 @@ public class SledController : MonoBehaviour
         {
             Collider c = buffer[i];
 
-            if (c.transform.IsChildOf(transform)) continue;        // Our own colliders
-            if (ignoreTerrain && c is TerrainCollider) continue;   // Terrain
-            if (c.bounds.max.y <= bottom + groundTolerance) continue; // Flat ground
+            if (c.transform.IsChildOf(transform)) continue;
+            if (ignoreTerrain && c is TerrainCollider) continue;
+            if (c.bounds.max.y <= bottom + groundTolerance) continue;
 
             Debug.Log("Bloqueado por " + c.name);
             return true;

@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public class JackEnemy : MonoBehaviour
+public class JackEnemy : MonoBehaviour, IDamageable
 {
     [Header("Position relative to the sled")]
     public float distance = 45f;                       // Fixed distance ahead of the sled (Z)
@@ -28,6 +28,10 @@ public class JackEnemy : MonoBehaviour
     [Header("Animator")]
     public string throwTrigger = "Throw";
     public string moveTrigger = "Move";
+
+    [Header("Health")]
+    public int health = 100;
+    public GameObject deathEffectPrefab;   // Explosion when he dies
 
     [HideInInspector] public Transform target;        // Set by the spawner
 
@@ -156,5 +160,18 @@ public class JackEnemy : MonoBehaviour
             predicted = target.position + Vector3.forward * speed * t;
         }
         return predicted;
+    }
+
+    public void TakeHit(int amount)
+    {
+        health -= amount;
+        if (health > 0) return;
+
+        if (deathEffectPrefab != null)
+        {
+            GameObject fx = Instantiate(deathEffectPrefab, transform.position, Quaternion.identity);
+            Destroy(fx, 3f);
+        }
+        Destroy(gameObject);
     }
 }
