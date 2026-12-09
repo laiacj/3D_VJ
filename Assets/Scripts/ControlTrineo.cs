@@ -184,6 +184,7 @@ public class SledController : MonoBehaviour
             if (ignoreTerrain && c is TerrainCollider) continue;
             if (c.bounds.max.y <= bottom + groundTolerance) continue;
 
+            Debug.Log("Bloqueado por " + c.name);
             return true;
         }
         return false;
