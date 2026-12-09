@@ -519285,6 +519285,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5447784195907718109, guid: bdfcb529799320b45aa29f35ea838ab8,
         type: 3}
+      propertyPath: startHeight
+      value: 47
+      objectReference: {fileID: 0}
+    - target: {fileID: 5447784195907718109, guid: bdfcb529799320b45aa29f35ea838ab8,
+        type: 3}
       propertyPath: forwardSpeed
       value: 20
       objectReference: {fileID: 0}
