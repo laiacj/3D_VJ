@@ -372,8 +372,12 @@ MonoBehaviour:
     type: 3}
   throwTrigger: Throw
   moveTrigger: Move
-  health: 100
+  health: 50
   deathEffectPrefab: {fileID: 5162910912013668194, guid: cf82839c411151342a7b2337bda9fb34,
+    type: 3}
+  appearTime: 0.7
+  appearSpin: 360
+  appearEffectPrefab: {fileID: 6441873369525384307, guid: 0f3d407feb92ebb49b98d0157de5008a,
     type: 3}
   target: {fileID: 0}
   giftScale: 4
@@ -396,8 +400,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 2.0205054, y: 5.9701214, z: 2.0889041}
+  m_Center: {x: 0.12529683, y: 2.4850602, z: -0.21081913}
 --- !u!54 &3740879795294346263
 Rigidbody:
   m_ObjectHideFlags: 0

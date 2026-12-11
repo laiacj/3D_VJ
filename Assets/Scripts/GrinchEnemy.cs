@@ -249,14 +249,11 @@ public class GrinchEnemy : MonoBehaviour, IDamageable
     {
         if (state == State.Vanishing) return;
 
+        SpawnEffect(explosionPrefab);
+
         health -= damage;
         if (health > 0) return;
 
-        if (explosionPrefab != null)
-        {
-            GameObject fx = Instantiate(explosionPrefab, transform.position, Quaternion.identity);
-            Destroy(fx, 3f);
-        }
         Destroy(gameObject);
     }
 }

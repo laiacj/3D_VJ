@@ -33,6 +33,14 @@ public class JackEnemy : MonoBehaviour, IDamageable
     public int health = 100;
     public GameObject deathEffectPrefab;   // Explosion when he dies
 
+    [Header("Appear")]
+    public float appearTime = 0.7f;              // Seconds to pop in
+    public float appearSpin = 360f;              // Degrees of spin while appearing (0 = none)
+    public GameObject appearEffectPrefab;        // Optional: smoke/poof from the pack
+
+    Vector3 baseScale;
+    float age;
+
     [HideInInspector] public Transform target;        // Set by the spawner
 
     Animator animator;
@@ -50,11 +58,18 @@ public class JackEnemy : MonoBehaviour, IDamageable
 
         animator = GetComponentInChildren<Animator>();
         if (animator != null) animator.applyRootMotion = false;
+        baseScale = transform.localScale;
+        transform.localScale = Vector3.zero;   // Starts invisible
     }
 
     void Start()
     {
         if (target != null) sledController = target.GetComponent<SledController>();
+        if (appearEffectPrefab != null)
+        {
+            GameObject fx = Instantiate(appearEffectPrefab, transform.position, Quaternion.identity);
+            Destroy(fx, 3f);
+        }
         StartCoroutine(Behaviour());
     }
 
@@ -67,7 +82,7 @@ public class JackEnemy : MonoBehaviour, IDamageable
     void Update()
     {
         if (target == null) return;
-
+        UpdateAppear();
         Vector3 rail = RailCenter();
 
         if (!initialized)
@@ -92,7 +107,7 @@ public class JackEnemy : MonoBehaviour, IDamageable
 
     IEnumerator Behaviour()
     {
-        yield return new WaitForSeconds(firstDelay);
+        yield return new WaitForSeconds(Mathf.Max(firstDelay, appearTime));
 
         while (true)
         {
@@ -142,7 +157,7 @@ public class JackEnemy : MonoBehaviour, IDamageable
         Vector3 aim = PredictSledPosition(origin) + Random.insideUnitSphere * aimSpread;
 
         GameObject g = Instantiate(giftPrefab, origin, Quaternion.identity);
-        g.transform.localScale *= giftScale;   
+        g.transform.localScale *= giftScale;
         if (!g.TryGetComponent(out GiftProjectile gift)) gift = g.AddComponent<GiftProjectile>();
 
         gift.hitEffectPrefab = giftHitEffectPrefab;
@@ -165,7 +180,15 @@ public class JackEnemy : MonoBehaviour, IDamageable
     public void TakeHit(int amount)
     {
         health -= amount;
-        if (health > 0) return;
+        if (health > 0)
+        {
+            if (deathEffectPrefab != null)
+            {
+                GameObject fx = Instantiate(deathEffectPrefab, transform.position, Quaternion.identity);
+                Destroy(fx, 3f);
+            }
+            return;
+        }
 
         if (deathEffectPrefab != null)
         {
@@ -173,5 +196,24 @@ public class JackEnemy : MonoBehaviour, IDamageable
             Destroy(fx, 3f);
         }
         Destroy(gameObject);
+    }
+
+    void UpdateAppear()
+    {
+        if (age >= appearTime) return;
+
+        age += Time.deltaTime;
+        float t = Mathf.Clamp01(age / appearTime);
+        transform.localScale = baseScale * EaseOutBack(t);
+
+        if (t >= 1f) transform.localScale = baseScale;
+    }
+
+    // Grows past 1 and settles back: a little bounce
+    float EaseOutBack(float t)
+    {
+        const float c1 = 1.70158f;
+        const float c3 = c1 + 1f;
+        return 1f + c3 * Mathf.Pow(t - 1f, 3f) + c1 * Mathf.Pow(t - 1f, 2f);
     }
 }
