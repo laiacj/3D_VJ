@@ -6,8 +6,8 @@ using TMPro;
 public class HUDController : MonoBehaviour
 {
     [Header("Health")]
-    public Image healthFill;            // Image Type: Filled, Horizontal
-    public Image healthTrail;           // Optional: red bar that drains slowly
+    public Image healthFill;            // Filled, Horizontal
+    public Image healthTrail;           // Optional
     public float fillSpeed = 2f;
     public float trailSpeed = 0.3f;
 
@@ -17,16 +17,24 @@ public class HUDController : MonoBehaviour
     public Sprite lifeLost;
 
     [Header("Bombs")]
-    public Image bombCooldownMask;      // Filled, Radial 360
+    public Image bombIconFill;          // Coloured icon on top. Filled, Radial 360
     public TMP_Text bombCountText;
+    public bool showMaxBombs = true;    // "8/12" instead of "8"
     public Color emptyColor = new Color(1f, 0.3f, 0.3f);
 
+    [Header("Laser heat")]
+    public Image laserFill;             // Filled, Horizontal, Origin Left
+    public Color laserNormalColor = new Color(0.3f, 0.9f, 1f);
+    public Color laserHotColor = new Color(1f, 0.6f, 0.1f);
+    public Color laserOverheatColor = new Color(1f, 0.15f, 0.15f);
+    public float blinkSpeed = 12f;
+
     [Header("Barrel roll")]
-    public Image rollCooldownMask;      // Filled, Radial 360
-    public Image rollIcon;
+    public Image rollIconFill;          // Coloured icon on top. Filled, Radial 360
+    public Image rollIcon;              // Object that does the little "pop"
 
     [Header("Damage flash")]
-    public Image damageFlash;           // Full-screen red image, alpha 0
+    public Image damageFlash;
     public float flashStrength = 0.45f;
     public float flashFade = 2.5f;
 
@@ -47,31 +55,31 @@ public class HUDController : MonoBehaviour
         if (bombCountText != null) bombTextColor = bombCountText.color;
         if (damageFlash != null) damageFlash.raycastTarget = false;
         if (gameOverPanel != null) gameOverPanel.SetActive(false);
+        if (bombIconFill != null) bombIconFill.fillAmount = 1f;
+        if (rollIconFill != null) rollIconFill.fillAmount = 1f;
     }
 
     void FindPlayer()
     {
-        GameObject p = GameObject.FindWithTag("Player");
-        if (p == null) return;
+        health = FindObjectOfType<PlayerHealth>();
+        if (health == null) return;
 
-        health = p.GetComponent<PlayerHealth>();
-        sled = p.GetComponent<SledController>();
+        sled = health.GetComponent<SledController>();
         weapons = FindObjectOfType<SledWeapons>();
-        if (health != null)
-        {
-            lastHealth = health.maxHealth;
-            lastLives = health.maxLives;
-        }
+
+        lastHealth = health.maxHealth;
+        lastLives = health.maxLives;
     }
 
     void Update()
     {
         if (health == null) { FindPlayer(); return; }
-        if (health.lives == 0 && !health.IsGameOver) return; // PlayerHealth hasn't started yet
+        if (health.lives == 0 && !health.IsGameOver) return;
 
         UpdateHealth();
         UpdateLives();
         UpdateBombs();
+        UpdateLaser();
         UpdateRoll();
         UpdateFlash();
         UpdateGameOver();
@@ -96,10 +104,13 @@ public class HUDController : MonoBehaviour
 
     void UpdateLives()
     {
+        if (lifeIcons == null) return;
+
         for (int i = 0; i < lifeIcons.Length; i++)
         {
             if (lifeIcons[i] == null) continue;
-            lifeIcons[i].sprite = i < health.lives ? lifeFull : lifeLost;
+            lifeIcons[i].sprite = lifeFull;
+            lifeIcons[i].enabled = i < health.lives;   // Hidden when lost
         }
     }
 
@@ -107,12 +118,33 @@ public class HUDController : MonoBehaviour
     {
         if (weapons == null) return;
 
-        if (bombCooldownMask != null) bombCooldownMask.fillAmount = weapons.BombCooldown01;
+        // 1 = ready, 0 = just fired. With no bombs left it stays empty
+        if (bombIconFill != null)
+            bombIconFill.fillAmount = weapons.bombsLeft <= 0 ? 0f : 1f - weapons.BombCooldown01;
+
         if (bombCountText != null)
         {
-            bombCountText.text = weapons.bombsLeft.ToString();
+            bombCountText.text = showMaxBombs
+                ? weapons.bombsLeft + "/" + weapons.maxBombs
+                : weapons.bombsLeft.ToString();
             bombCountText.color = weapons.bombsLeft == 0 ? emptyColor : bombTextColor;
         }
+    }
+
+    void UpdateLaser()
+    {
+        if (weapons == null || laserFill == null) return;
+
+        float h = weapons.Heat01;
+        laserFill.fillAmount = 1f - h;   // Full = ready, empty = overheated
+
+        Color c = Color.Lerp(laserNormalColor, laserHotColor, h);
+        if (weapons.IsOverheated)
+        {
+            float blink = 0.5f + 0.5f * Mathf.Sin(Time.time * blinkSpeed);
+            c = Color.Lerp(laserOverheatColor, Color.white, blink * 0.35f);
+        }
+        laserFill.color = c;
     }
 
     void UpdateRoll()
@@ -122,17 +154,14 @@ public class HUDController : MonoBehaviour
         float cd = sled.RollCooldown01;
         bool ready = cd <= 0f;
 
-        if (rollCooldownMask != null) rollCooldownMask.fillAmount = cd;
+        if (rollIconFill != null) rollIconFill.fillAmount = 1f - cd;
 
         if (ready && !rollWasReady) pulse = 1f;   // Little pop when it becomes available
         rollWasReady = ready;
         pulse = Mathf.MoveTowards(pulse, 0f, 4f * Time.deltaTime);
 
         if (rollIcon != null)
-        {
             rollIcon.rectTransform.localScale = Vector3.one * (1f + 0.25f * pulse);
-            rollIcon.color = ready ? Color.white : new Color(1f, 1f, 1f, 0.6f);
-        }
     }
 
     void UpdateFlash()

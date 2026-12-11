@@ -53,6 +53,20 @@ public class SledWeapons : MonoBehaviour
     public float BombCooldown01 =>
         bombCooldown <= 0f ? 0f : Mathf.Clamp01((nextBombTime - Time.time) / bombCooldown);
 
+    [Header("Laser heat")]
+    public float maxHeat = 100f;
+    public float heatPerShot = 6f;          // With fire rate 0.12 s: ~2 s of continuous fire
+    public float heatCooldownRate = 30f;    // Heat lost per second when not firing
+    public float heatCooldownDelay = 0.5f;  // Pause after the last shot before cooling
+    public float resumeAtFraction = 0.4f;   // After overheating, can fire again below this fraction
+
+    public float heat;
+    bool overheated;
+    float lastLaserTime;
+
+    public float Heat01 => maxHeat <= 0f ? 0f : heat / maxHeat;
+    public bool IsOverheated => overheated;
+
     void Start()
     {
         if (sled == null)
@@ -90,11 +104,25 @@ public class SledWeapons : MonoBehaviour
     {
         if (sled == null || cam == null) return;
 
-        if (Input.GetMouseButton(0) && Time.time >= nextLaserTime)
+        if (Input.GetMouseButton(0) && !overheated && Time.time >= nextLaserTime)
         {
             nextLaserTime = Time.time + laserFireRate;
+            lastLaserTime = Time.time;
             FireLaser();
+
+            heat += heatPerShot;
+            if (heat >= maxHeat)
+            {
+                heat = maxHeat;
+                overheated = true;   // Locked until it cools down
+            }
         }
+
+        if (Time.time > lastLaserTime + heatCooldownDelay)
+            heat = Mathf.Max(0f, heat - heatCooldownRate * Time.deltaTime);
+
+        if (overheated && heat <= maxHeat * resumeAtFraction)
+            overheated = false;
 
         if (Input.GetMouseButton(1) && bombsLeft > 0 && Time.time >= nextBombTime)
         {
@@ -177,10 +205,10 @@ public class SledWeapons : MonoBehaviour
 
     IEnumerator BombBurst()
     {
+        bombsLeft--;   // One shot per burst
+
         for (int i = 0; i < bombsPerBurst; i++)
         {
-            if (bombsLeft <= 0) yield break;
-            bombsLeft--;
             SpawnBomb();
             yield return new WaitForSeconds(bombInterval);
         }
