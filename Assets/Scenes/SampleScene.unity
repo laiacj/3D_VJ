@@ -45332,12 +45332,39 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 153732537}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &153943951 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: ec996fc27951cbd41979b228b3094fad,
+    type: 3}
+  m_PrefabInstance: {fileID: 767736335}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &153943952 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ec996fc27951cbd41979b228b3094fad,
     type: 3}
   m_PrefabInstance: {fileID: 767736335}
   m_PrefabAsset: {fileID: 0}
+--- !u!95 &153943953
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 153943951}
+  m_Enabled: 1
+  m_Avatar: {fileID: 9000000, guid: ec996fc27951cbd41979b228b3094fad, type: 3}
+  m_Controller: {fileID: 9100000, guid: 2d5c628919a5bb94c9e007de5a3e431f, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &154023893
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -223996,7 +224023,8 @@ PrefabInstance:
       propertyPath: m_ApplyRootMotion
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 5866666021909216657, guid: ec996fc27951cbd41979b228b3094fad, type: 3}
     m_RemovedGameObjects:
     - {fileID: 1462678710676275677, guid: ec996fc27951cbd41979b228b3094fad, type: 3}
     - {fileID: 4966230875770993826, guid: ec996fc27951cbd41979b228b3094fad, type: 3}
@@ -224011,7 +224039,11 @@ PrefabInstance:
     - {fileID: -1420146499352571153, guid: ec996fc27951cbd41979b228b3094fad, type: 3}
     - {fileID: 7186554618518168551, guid: ec996fc27951cbd41979b228b3094fad, type: 3}
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ec996fc27951cbd41979b228b3094fad,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 153943953}
   m_SourcePrefab: {fileID: 100100000, guid: ec996fc27951cbd41979b228b3094fad, type: 3}
 --- !u!4 &767941733 stripped
 Transform:
