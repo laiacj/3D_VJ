@@ -49,6 +49,7 @@ public class SledController : MonoBehaviour
     float shieldTimer;
     GameObject shield;
     Material shieldMat;
+    Vector3 knock;   // x = sideways, z = back
 
     void Start()
     {
@@ -74,6 +75,7 @@ public class SledController : MonoBehaviour
         HandleBarrelRoll(input);
 
         rail.z += forwardSpeed * Time.deltaTime;
+        rail.z += knock.z * Time.deltaTime;
 
         float speed = lateralSpeed * (rollTimer >= 0f ? rollDashBoost : 1f);
         Vector2 move = SmoothInput * speed * Time.deltaTime;
@@ -84,7 +86,8 @@ public class SledController : MonoBehaviour
 
         float newY = Mathf.Clamp(offset.y + move.y, -moveRange.y, moveRange.y);
         if (!Blocked(rail + new Vector3(offset.x, newY, 0f))) offset.y = newY;
-
+        offset.x = Mathf.Clamp(offset.x + knock.x * Time.deltaTime, -moveRange.x, moveRange.x);
+        knock = Vector3.Lerp(knock, Vector3.zero, 5f * Time.deltaTime);
         Offset = offset;
         transform.position = rail + new Vector3(offset.x, offset.y, 0f);
 
@@ -206,4 +209,6 @@ public class SledController : MonoBehaviour
         transform.position = rail;
         transform.rotation = Quaternion.identity;
     }
+
+    public void Knockback(Vector3 impulse) { knock = impulse; }
 }
