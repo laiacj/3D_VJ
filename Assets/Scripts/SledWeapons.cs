@@ -290,7 +290,6 @@ public class SledWeapons : MonoBehaviour
         heatPerShot = boostedHeatPerShot;
         heat = 0f;           // Enfría el arma al instante al recogerlo
         overheated = false;
-        Debug.Log("¡Power-up de láser activado!");
     }
 
     public void ResetLaserBoost()
@@ -299,6 +298,5 @@ public class SledWeapons : MonoBehaviour
 
         HasLaserBoost = false;
         heatPerShot = baseHeatPerShot;
-        Debug.Log("Power-up de láser perdido.");
     }
 }
