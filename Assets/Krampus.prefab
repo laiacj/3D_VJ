@@ -98,28 +98,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 547e2863135e33b4db4edeb70a72699d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  speedBelowSled: 3
-  moveRange: {x: 6, y: 3}
-  moveSmoothTime: 0.6
-  repositionInterval: 2
-  escapeBehind: 20
-  warnTime: 1
-  contactMargin: 3
-  telegraphTime: 0.4
-  spinDuration: 0.8
-  vulnerableTime: 1.5
-  spinCooldown: 3
-  contactDamage: 20
-  knockBack: 30
-  knockSide: 8
+  cornerOffset: {x: 7.5, y: 3}
+  distanceAhead: 0
+  modelYOffset: 1
+  waitTime: 3
+  turnSpeed: 120
+  attackDamage: 25
+  attackSpeed: 45
+  hitRadius: 4
   vulnerableToShots: 0
   health: 60
-  trailRadius: 1.2
+  baseLightColor: {r: 1, g: 0.15516607, b: 0, a: 1}
   warningColor: {r: 1, g: 0.25, b: 0.1, a: 1}
-  vulnerableColor: {r: 0.3, g: 1, b: 0.4, a: 1}
-  telegraphEffectPrefab: {fileID: 0}
-  vulnerableEffectPrefab: {fileID: 0}
-  deathEffectPrefab: {fileID: 0}
+  minLightIntensity: 7
+  maxLightIntensity: 15
+  lightRange: 20
+  keyLightOffset: {x: 0, y: 1.8, z: 2.2}
+  appearEffectPrefab: {fileID: 6441873369525384307, guid: 0f3d407feb92ebb49b98d0157de5008a,
+    type: 3}
+  attackEffectPrefab: {fileID: 5162910912013668194, guid: cf82839c411151342a7b2337bda9fb34,
+    type: 3}
+  deathEffectPrefab: {fileID: 1943286446490004412, guid: e953460ff16e0a6459684f9b77202b5c,
+    type: 3}
+  hitEffectPrefab: {fileID: 5162910912013668194, guid: cf82839c411151342a7b2337bda9fb34,
+    type: 3}
   target: {fileID: 0}
 --- !u!1 &1284584022616616148
 GameObject:
@@ -1088,17 +1090,17 @@ PrefabInstance:
     - target: {fileID: 2774220344278030320, guid: 706e09b6e120eaa41aa0d6376e88a123,
         type: 3}
       propertyPath: m_LocalScale.x
-      value: 3
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 2774220344278030320, guid: 706e09b6e120eaa41aa0d6376e88a123,
         type: 3}
       propertyPath: m_LocalScale.y
-      value: 3
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 2774220344278030320, guid: 706e09b6e120eaa41aa0d6376e88a123,
         type: 3}
       propertyPath: m_LocalScale.z
-      value: 3
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 2774220344278030320, guid: 706e09b6e120eaa41aa0d6376e88a123,
         type: 3}
@@ -1118,22 +1120,22 @@ PrefabInstance:
     - target: {fileID: 2774220344278030320, guid: 706e09b6e120eaa41aa0d6376e88a123,
         type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: 2774220344278030320, guid: 706e09b6e120eaa41aa0d6376e88a123,
         type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: 2774220344278030320, guid: 706e09b6e120eaa41aa0d6376e88a123,
         type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.7071068
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2774220344278030320, guid: 706e09b6e120eaa41aa0d6376e88a123,
         type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.7071068
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2774220344278030320, guid: 706e09b6e120eaa41aa0d6376e88a123,
         type: 3}
@@ -1143,7 +1145,7 @@ PrefabInstance:
     - target: {fileID: 2774220344278030320, guid: 706e09b6e120eaa41aa0d6376e88a123,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 180
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2774220344278030320, guid: 706e09b6e120eaa41aa0d6376e88a123,
         type: 3}

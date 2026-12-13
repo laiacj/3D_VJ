@@ -84,6 +84,10 @@ public class WaveManager : MonoBehaviour
     readonly List<GameObject> alive = new List<GameObject>();
     bool skipRequested;
 
+    public Transform railCenter;
+    Vector2 initialSledXY;
+    bool hasRailParent;
+
     void Start()
     {
         if (sled == null)
@@ -91,6 +95,13 @@ public class WaveManager : MonoBehaviour
             PlayerHealth ph = FindObjectOfType<PlayerHealth>();
             if (ph != null) sled = ph.transform;
             else Debug.LogWarning("WaveManager: no sled found (PlayerHealth)");
+        }
+        if (sled != null)
+        {
+            hasRailParent = sled.parent != null;
+            initialSledXY = hasRailParent
+                ? new Vector2(sled.localPosition.x, sled.localPosition.y)
+                : new Vector2(sled.position.x, sled.position.y);
         }
 
         if (disableOldSpawners)
@@ -255,5 +266,39 @@ public class WaveManager : MonoBehaviour
     {
         alive.RemoveAll(o => o == null);
         return alive.Count;
+    }
+
+    public Vector3 GetRailCenterAtSled()
+    {
+        if (railCenter != null)
+        {
+            if (sled == null) return railCenter.position;
+            float zOffset = Vector3.Dot(sled.position - railCenter.position, railCenter.forward);
+            return railCenter.position + railCenter.forward * zOffset;
+        }
+
+        if (sled == null) return Vector3.zero;
+
+        if (hasRailParent && sled.parent != null)
+            return sled.parent.TransformPoint(new Vector3(initialSledXY.x, initialSledXY.y, sled.localPosition.z));
+
+        return new Vector3(initialSledXY.x, initialSledXY.y, sled.position.z);
+    }
+
+    public void GetRailAxes(out Vector3 right, out Vector3 up, out Vector3 forward)
+    {
+        Transform basis = railCenter != null ? railCenter : (hasRailParent && sled != null ? sled.parent : null);
+        if (basis != null)
+        {
+            right = basis.right;
+            up = basis.up;
+            forward = basis.forward;
+        }
+        else
+        {
+            right = Vector3.right;
+            up = Vector3.up;
+            forward = Vector3.forward;
+        }
     }
 }

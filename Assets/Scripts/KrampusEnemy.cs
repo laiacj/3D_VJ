@@ -2,70 +2,81 @@ using UnityEngine;
 
 public class KrampusEnemy : MonoBehaviour, IDamageable
 {
-    enum State { Fleeing, Telegraph, Spinning, Vulnerable }
+    enum State { Waiting, Attacking }
 
-    [Header("Flight")]
-    public float speedBelowSled = 3f;        // Slightly slower than the sled
-    public Vector2 moveRange = new Vector2(6f, 3f);
-    public float moveSmoothTime = 0.6f;
-    public float repositionInterval = 2f;    // How often it changes its X/Y spot
-    public float escapeBehind = 20f;         // Disappears if you pass it by this much
+    [Header("Corner Position")]
+    public Vector2 cornerOffset = new Vector2(7.5f, 4.2f);
+    public float distanceAhead = 7f;
+    public float modelYOffset = -1.2f;
 
-    [Header("Evasive spin")]
-    public float warnTime = 1f;              // Spins when you'd reach it in this many seconds
-    public float contactMargin = 3f;         // Roughly the sum of both hitbox depths
-    public float telegraphTime = 0.4f;       // Warning before the spin
-    public float spinDuration = 0.8f;
-    public float vulnerableTime = 1.5f;      // Window to ram it
-    public float spinCooldown = 3f;
+    [Header("Timing & Damage")]
+    public float waitTime = 2f;
+    public float turnSpeed = 120f;
+    public int attackDamage = 25;
+    public float attackSpeed = 30f;
+    public float hitRadius = 2.2f;
 
-    [Header("Contact")]
-    public int contactDamage = 20;
-    public float knockBack = 30f;            // Push backwards (initial speed)
-    public float knockSide = 8f;             // Push sideways
-
-    [Header("Health / shots")]
-    public bool vulnerableToShots = false;   // Only rammable by default
+    [Header("Shots")]
+    public bool vulnerableToShots = false;
     public int health = 60;
 
-    [Header("Visuals")]
-    public float trailRadius = 1.2f;
-    public Color warningColor = new Color(1f, 0.25f, 0.1f);
-    public Color vulnerableColor = new Color(0.3f, 1f, 0.4f);
-    public GameObject telegraphEffectPrefab;     // Optional (pack)
-    public GameObject vulnerableEffectPrefab;    // Optional (pack)
-    public GameObject deathEffectPrefab;         // Optional (pack)
+    [Header("Lighting & Effects")]
+    public Color baseLightColor = new Color(1f, 0.94f, 0.85f);
+    public Color warningColor = new Color(1f, 0.4f, 0.15f);
+    public float minLightIntensity = 7f;
+    public float maxLightIntensity = 15f;
+    public float lightRange = 20f;
+    public Vector3 keyLightOffset = new Vector3(0f, 1.8f, 2.2f);
+    public GameObject appearEffectPrefab;
+    public GameObject attackEffectPrefab;
+    public GameObject deathEffectPrefab;
+    public GameObject hitEffectPrefab;
 
-    [HideInInspector] public Transform target;   // Set by the spawner (or found automatically)
+    [HideInInspector] public Transform target;
 
-    State state = State.Fleeing;
+    State state = State.Waiting;
     SledController sled;
-    Transform pivot;
-    Light fxLight;
-    TrailRenderer[] trails;
-    GameObject activeEffect;
-
-    Vector2 slot, currentXY, velocityXY;
-    float stateTimer, repositionTimer, nextSpinTime, nextContactTime;
+    PlayerHealth playerHealth;
+    Light keyLight;
+    Light rimLight;
+    Vector3 baseScale;
+    Vector2 cornerSign;
+    Vector2 activeCornerOffset;
+    float lastRailZ;
+    float timer;
 
     void Awake()
     {
-        Rigidbody rb = GetComponent<Rigidbody>();
-        if (rb == null) rb = gameObject.AddComponent<Rigidbody>();
-        rb.isKinematic = true;
-        rb.useGravity = false;
+        baseScale = transform.localScale;
+        if (baseScale == Vector3.zero) baseScale = Vector3.one;
+        transform.localScale = baseScale;
 
-        // Pivot that spins: all the model children go inside it
-        pivot = new GameObject("SpinPivot").transform;
-        pivot.SetParent(transform, false);
-        for (int i = transform.childCount - 1; i >= 0; i--)
+        Rigidbody rb = GetComponent<Rigidbody>();
+        if (rb != null)
         {
-            Transform c = transform.GetChild(i);
-            if (c != pivot) c.SetParent(pivot, true);
+            rb.isKinematic = true;
+            rb.useGravity = false;
         }
 
-        CreateLight();
-        CreateTrails();
+        GameObject keyGo = new GameObject("KrampusKeyLight");
+        keyGo.transform.SetParent(transform, false);
+        keyGo.transform.localPosition = keyLightOffset;
+        keyLight = keyGo.AddComponent<Light>();
+        keyLight.type = LightType.Point;
+        keyLight.range = lightRange;
+        keyLight.color = baseLightColor;
+        keyLight.shadows = LightShadows.None;
+        keyLight.intensity = minLightIntensity;
+
+        GameObject rimGo = new GameObject("KrampusRimLight");
+        rimGo.transform.SetParent(transform, false);
+        rimGo.transform.localPosition = new Vector3(0f, 2.6f, -1.6f);
+        rimLight = rimGo.AddComponent<Light>();
+        rimLight.type = LightType.Point;
+        rimLight.range = lightRange;
+        rimLight.color = baseLightColor;
+        rimLight.shadows = LightShadows.None;
+        rimLight.intensity = minLightIntensity * 0.5f;
     }
 
     void Start()
@@ -75,161 +86,173 @@ public class KrampusEnemy : MonoBehaviour, IDamageable
             PlayerHealth ph = FindObjectOfType<PlayerHealth>();
             if (ph != null) target = ph.transform;
         }
-        if (target != null) sled = target.GetComponent<SledController>();
+        if (target == null)
+        {
+            Destroy(gameObject);
+            return;
+        }
 
-        currentXY = new Vector2(transform.position.x, transform.position.y);
-        PickSlot();
-        nextSpinTime = Time.time + 1f;
+        sled = target.GetComponent<SledController>();
+        playerHealth = target.GetComponent<PlayerHealth>();
+
+        activeCornerOffset = cornerOffset;
+        if (sled != null)
+        {
+            activeCornerOffset.x = Mathf.Min(cornerOffset.x, sled.moveRange.x * 0.85f);
+            activeCornerOffset.y = Mathf.Min(cornerOffset.y, sled.moveRange.y * 0.85f);
+        }
+
+        PickCornerAwayFromSled();
+
+        Vector3 railCenter = GetRailCenter();
+        lastRailZ = railCenter.z;
+        transform.position = GetCornerWorldPosition(railCenter, true);
+
+        Vector3 initialLookDir = new Vector3(cornerSign.x * 0.5f, 0f, 1f);
+        transform.rotation = Quaternion.LookRotation(initialLookDir);
+
+        if (appearEffectPrefab != null)
+        {
+            GameObject fx = Instantiate(appearEffectPrefab, transform.position, Quaternion.identity);
+            Destroy(fx, 3f);
+        }
     }
 
-    void Update()
+    Vector3 GetRailCenter()
+    {
+        if (sled != null)
+            return target.position - new Vector3(sled.Offset.x, sled.Offset.y, 0f);
+
+        return target.position;
+    }
+
+    void PickCornerAwayFromSled()
+    {
+        Vector2[] signs = new Vector2[]
+        {
+            new Vector2(-1f, 1f),
+            new Vector2(1f, 1f),
+            new Vector2(-1f, -1f),
+            new Vector2(1f, -1f)
+        };
+
+        Vector2 currentOffset = sled != null ? sled.Offset : Vector2.zero;
+        int closestIndex = 0;
+        float closestDist = float.MaxValue;
+
+        for (int i = 0; i < signs.Length; i++)
+        {
+            Vector2 c = new Vector2(signs[i].x * activeCornerOffset.x, signs[i].y * activeCornerOffset.y);
+            float d = Vector2.Distance(currentOffset, c);
+            if (d < closestDist)
+            {
+                closestDist = d;
+                closestIndex = i;
+            }
+        }
+
+        int chosen = (closestIndex + Random.Range(1, 4)) % 4;
+        cornerSign = signs[chosen];
+    }
+
+    Vector3 GetCornerWorldPosition(Vector3 railCenter, bool applyModelOffset)
+    {
+        float x = railCenter.x + cornerSign.x * activeCornerOffset.x;
+        float y = railCenter.y + cornerSign.y * activeCornerOffset.y + (applyModelOffset ? modelYOffset : 0f);
+        float z = railCenter.z + distanceAhead;
+        return new Vector3(x, y, z);
+    }
+
+    void LateUpdate()
     {
         if (target == null) return;
 
-        MoveForwardAndDodge();
-        UpdateState();
-        UpdateLight();
-
-        // Passed by the sled: it got away
-        if (transform.position.z < target.position.z - escapeBehind)
-            Destroy(gameObject);
-    }
-
-    // ---------- Movement ----------
-
-    float SledSpeed() { return sled != null ? sled.forwardSpeed : 15f; }
-    float OwnSpeed() { return Mathf.Max(0f, SledSpeed() - speedBelowSled); }
-
-    void MoveForwardAndDodge()
-    {
-        Vector2 o = sled != null ? sled.Offset : Vector2.zero;
-        Vector2 rail = new Vector2(target.position.x - o.x, target.position.y - o.y);
-
-        if (state == State.Fleeing)
-        {
-            repositionTimer += Time.deltaTime;
-            if (repositionTimer >= repositionInterval) { repositionTimer = 0f; PickSlot(); }
-        }
-
-        currentXY = Vector2.SmoothDamp(currentXY, rail + slot, ref velocityXY, moveSmoothTime);
-        transform.position = new Vector3(currentXY.x, currentXY.y,
-                                         transform.position.z + OwnSpeed() * Time.deltaTime);
-        transform.rotation = Quaternion.identity;
-    }
-
-    // Picks a spot away from where the sled currently is
-    void PickSlot()
-    {
-        Vector2 sledOff = sled != null ? sled.Offset : Vector2.zero;
-        for (int i = 0; i < 8; i++)
-        {
-            Vector2 s = new Vector2(Random.Range(-moveRange.x, moveRange.x),
-                                    Random.Range(-moveRange.y, moveRange.y));
-            if (Vector2.Distance(s, sledOff) > moveRange.x * 0.6f || i == 7)
-            {
-                slot = s;
-                return;
-            }
-        }
-    }
-
-    // ---------- States ----------
-
-    void UpdateState()
-    {
-        stateTimer += Time.deltaTime;
+        timer += Time.deltaTime;
+        Vector3 railCenter = GetRailCenter();
 
         switch (state)
         {
-            case State.Fleeing:
-                if (Time.time >= nextSpinTime && AboutToBeReached())
-                    EnterState(State.Telegraph);
+            case State.Waiting:
+                UpdateWaiting(railCenter);
                 break;
-
-            case State.Telegraph:
-                if (stateTimer >= telegraphTime) EnterState(State.Spinning);
-                break;
-
-            case State.Spinning:
-                float t = Mathf.Clamp01(stateTimer / spinDuration);
-                pivot.localRotation = Quaternion.Euler(0f, 360f * Mathf.SmoothStep(0f, 1f, t), 0f);
-                if (t >= 1f) EnterState(State.Vulnerable);
-                break;
-
-            case State.Vulnerable:
-                if (stateTimer >= vulnerableTime) EnterState(State.Fleeing);
+            case State.Attacking:
+                UpdateAttacking(railCenter);
                 break;
         }
+
+        lastRailZ = railCenter.z;
     }
 
-    bool AboutToBeReached()
+    void UpdateWaiting(Vector3 railCenter)
     {
-        float gap = transform.position.z - target.position.z;
-        float closing = SledSpeed() - OwnSpeed();
-        if (gap <= 0f || closing < 0.1f) return false;
+        transform.position = GetCornerWorldPosition(railCenter, true);
 
-        float timeToReach = (gap - contactMargin) / closing;
-        return timeToReach <= warnTime;
-    }
-
-    void EnterState(State next)
-    {
-        state = next;
-        stateTimer = 0f;
-        ClearEffect();
-
-        switch (next)
+        Vector3 toTarget = target.position - transform.position;
+        if (toTarget.sqrMagnitude > 0.01f)
         {
-            case State.Telegraph:
-                SetTrails(true);
-                activeEffect = Spawn(telegraphEffectPrefab, true);
-                break;
+            Quaternion targetRot = Quaternion.LookRotation(toTarget);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRot, turnSpeed * Time.deltaTime);
+        }
 
-            case State.Spinning:
-                break;
+        float urgency = Mathf.Clamp01(timer / waitTime);
+        keyLight.intensity = Mathf.Lerp(minLightIntensity, maxLightIntensity, urgency);
+        keyLight.color = Color.Lerp(baseLightColor, warningColor, urgency);
+        rimLight.intensity = Mathf.Lerp(minLightIntensity * 0.5f, maxLightIntensity * 0.6f, urgency);
+        rimLight.color = Color.Lerp(baseLightColor, warningColor, urgency * 0.7f);
 
-            case State.Vulnerable:
-                pivot.localRotation = Quaternion.identity;
-                SetTrails(false);
-                activeEffect = Spawn(vulnerableEffectPrefab, true);
-                break;
+        if (IsHitBySled(railCenter))
+        {
+            Die();
+            return;
+        }
 
-            case State.Fleeing:
-                pivot.localRotation = Quaternion.identity;
-                SetTrails(false);
-                nextSpinTime = Time.time + spinCooldown;
-                repositionTimer = 0f;
-                PickSlot();
-                break;
+        if (timer >= waitTime)
+            StartAttack();
+    }
+
+    void StartAttack()
+    {
+        state = State.Attacking;
+        keyLight.intensity = maxLightIntensity * 1.2f;
+        keyLight.color = warningColor;
+
+        if (attackEffectPrefab != null)
+        {
+            GameObject fx = Instantiate(attackEffectPrefab, transform.position, Quaternion.identity);
+            Destroy(fx, 3f);
         }
     }
 
-    // ---------- Contact ----------
-
-    void OnTriggerEnter(Collider other) { Contact(other); }
-    void OnTriggerStay(Collider other) { Contact(other); }
-
-    void Contact(Collider other)
+    void UpdateAttacking(Vector3 railCenter)
     {
-        PlayerHealth ph = other.GetComponentInParent<PlayerHealth>();
-        if (ph == null) return;
+        float forwardStep = railCenter.z - lastRailZ;
+        transform.position += Vector3.forward * forwardStep;
 
-        // Ramming it right after the spin kills it, even during a barrel roll
-        if (state == State.Vulnerable) { Die(); return; }
+        Vector3 dir = target.position - transform.position;
+        if (dir.sqrMagnitude > 0.01f)
+            transform.rotation = Quaternion.LookRotation(dir);
 
-        if (ph.invulnerable) return;                 // Barrel roll: goes through the spin
-        if (Time.time < nextContactTime) return;
-        nextContactTime = Time.time + 1f;
+        transform.position = Vector3.MoveTowards(transform.position, target.position, attackSpeed * Time.deltaTime);
 
-        ph.TakeDamage(contactDamage);
-
-        SledController s = ph.GetComponent<SledController>();
-        if (s != null)
+        if (Vector3.Distance(transform.position, target.position) <= 1.5f)
         {
-            float side = Mathf.Sign(ph.transform.position.x - transform.position.x);
-            if (side == 0f) side = 1f;
-            s.Knockback(new Vector3(side * knockSide, 0f, -knockBack));
+            if (playerHealth != null)
+                playerHealth.TakeDamage(attackDamage);
+
+            if (hitEffectPrefab != null)
+            {
+                GameObject fx = Instantiate(hitEffectPrefab, transform.position, Quaternion.identity, target);
+                Destroy(fx, 3f);
+            }
+            Destroy(gameObject);
         }
+    }
+
+    bool IsHitBySled(Vector3 railCenter)
+    {
+        Vector2 sledXY = sled != null ? sled.Offset : new Vector2(target.position.x - railCenter.x, target.position.y - railCenter.y);
+        Vector2 cornerXY = new Vector2(cornerSign.x * activeCornerOffset.x, cornerSign.y * activeCornerOffset.y);
+        return Vector2.Distance(sledXY, cornerXY) <= hitRadius;
     }
 
     public void TakeHit(int damage)
@@ -249,85 +272,9 @@ public class KrampusEnemy : MonoBehaviour, IDamageable
         Destroy(gameObject);
     }
 
-    // ---------- Visuals ----------
-
-    void CreateLight()
+    void OnDrawGizmosSelected()
     {
-        GameObject go = new GameObject("KrampusLight");
-        go.transform.SetParent(transform, false);
-        fxLight = go.AddComponent<Light>();
-        fxLight.type = LightType.Point;
-        fxLight.range = 10f;
-        fxLight.intensity = 0f;
-        fxLight.shadows = LightShadows.None;
-        fxLight.enabled = false;
-    }
-
-    void UpdateLight()
-    {
-        if (fxLight == null) return;
-
-        switch (state)
-        {
-            case State.Telegraph:
-                fxLight.enabled = true;
-                fxLight.color = warningColor;
-                fxLight.intensity = 2f + 6f * Mathf.PingPong(Time.time * 14f, 1f);  // Blinks
-                break;
-            case State.Spinning:
-                fxLight.enabled = true;
-                fxLight.color = warningColor;
-                fxLight.intensity = 6f;
-                break;
-            case State.Vulnerable:
-                fxLight.enabled = true;
-                fxLight.color = vulnerableColor;
-                fxLight.intensity = 5f + 2f * Mathf.Sin(Time.time * 10f);
-                break;
-            default:
-                fxLight.enabled = false;
-                break;
-        }
-    }
-
-    void CreateTrails()
-    {
-        trails = new TrailRenderer[2];
-        Material mat = new Material(Shader.Find("Sprites/Default"));
-
-        for (int i = 0; i < 2; i++)
-        {
-            GameObject go = new GameObject("SpinTrail" + i);
-            go.transform.SetParent(pivot, false);
-            go.transform.localPosition = new Vector3(i == 0 ? trailRadius : -trailRadius, 0.5f, 0f);
-
-            TrailRenderer tr = go.AddComponent<TrailRenderer>();
-            tr.material = mat;
-            tr.time = 0.35f;
-            tr.startWidth = 0.5f;
-            tr.endWidth = 0f;
-            tr.startColor = new Color(warningColor.r, warningColor.g, warningColor.b, 0.9f);
-            tr.endColor = new Color(warningColor.r, warningColor.g, warningColor.b, 0f);
-            tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            tr.emitting = false;
-            trails[i] = tr;
-        }
-    }
-
-    void SetTrails(bool on)
-    {
-        foreach (TrailRenderer t in trails) if (t != null) t.emitting = on;
-    }
-
-    GameObject Spawn(GameObject prefab, bool follow)
-    {
-        if (prefab == null) return null;
-        return Instantiate(prefab, transform.position, Quaternion.identity, follow ? transform : null);
-    }
-
-    void ClearEffect()
-    {
-        if (activeEffect != null) Destroy(activeEffect);
-        activeEffect = null;
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(transform.position, hitRadius);
     }
 }
