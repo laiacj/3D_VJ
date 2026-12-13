@@ -311,8 +311,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.2, y: 1, z: 0.2}
-  m_Center: {x: 0, y: 0.5, z: 0}
+  m_Size: {x: 0.5, y: 1.8, z: 0.4}
+  m_Center: {x: 0, y: 1, z: 0}
 --- !u!114 &5540535847945874275
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -327,6 +327,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   explosionPrefab: {fileID: 5162910912013668194, guid: cf82839c411151342a7b2337bda9fb34,
     type: 3}
+  laserPowerUpPrefab: {fileID: 3534273819607879479, guid: bbd3ddfc011eb2247979cba2418479c2,
+    type: 3}
+  dropChance: 1
   appearTime: 0.5
   appearEffectPrefab: {fileID: 6441873369525384307, guid: 0f3d407feb92ebb49b98d0157de5008a,
     type: 3}

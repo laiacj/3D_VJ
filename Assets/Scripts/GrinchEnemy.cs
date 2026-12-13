@@ -6,6 +6,8 @@ public class GrinchEnemy : MonoBehaviour, IDamageable
 
     [Header("Death")]
     public GameObject explosionPrefab;
+    public GameObject laserPowerUpPrefab;
+    [Range(0f, 1f)] public float dropChance = 0.9f; //10% prob
 
     [Header("Appear")]
     public float appearTime = 0.5f;          // Seconds to pop in
@@ -256,6 +258,13 @@ public class GrinchEnemy : MonoBehaviour, IDamageable
         {
             GameObject fx = Instantiate(explosionPrefab, transform.position, Quaternion.identity);
             Destroy(fx, 3f);
+        }
+        Debug.Log($"Grinch muerto. Prefab asignado: {laserPowerUpPrefab != null}");
+
+        if (laserPowerUpPrefab != null && Random.value <= dropChance)
+        {
+            GameObject p = Instantiate(laserPowerUpPrefab, transform.position, Quaternion.identity);
+            Debug.Log($"PowerUp instanciado en: {p.transform.position}");
         }
         Destroy(gameObject);
     }

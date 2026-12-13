@@ -64,11 +64,17 @@ public class SledWeapons : MonoBehaviour
     bool overheated;
     float lastLaserTime;
 
+    [Header("Power Up")]
+    public float boostedHeatPerShot = 3f; // Mitad de calor = doble de tiempo disparando
+    float baseHeatPerShot;
+    public bool HasLaserBoost { get; private set; }
+
     public float Heat01 => maxHeat <= 0f ? 0f : heat / maxHeat;
     public bool IsOverheated => overheated;
 
     void Start()
     {
+        baseHeatPerShot = heatPerShot;
         if (sled == null)
         {
             GameObject p = GameObject.FindWithTag("Player");
@@ -276,5 +282,23 @@ public class SledWeapons : MonoBehaviour
         }
         t.Apply();
         return t;
+    }
+
+    public void ActivateLaserBoost()
+    {
+        HasLaserBoost = true;
+        heatPerShot = boostedHeatPerShot;
+        heat = 0f;           // Enfría el arma al instante al recogerlo
+        overheated = false;
+        Debug.Log("¡Power-up de láser activado!");
+    }
+
+    public void ResetLaserBoost()
+    {
+        if (!HasLaserBoost) return;
+
+        HasLaserBoost = false;
+        heatPerShot = baseHeatPerShot;
+        Debug.Log("Power-up de láser perdido.");
     }
 }

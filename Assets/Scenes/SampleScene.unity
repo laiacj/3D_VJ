@@ -221781,6 +221781,17 @@ MonoBehaviour:
   bombScale: 1
   crosshairSize: 48
   crosshairColor: {r: 1, g: 0, b: 0, a: 0.9}
+  maxBombs: 12
+  bombRegenTime: 4
+  drawCodeCrosshair: 1
+  bombsLeft: 0
+  maxHeat: 100
+  heatPerShot: 6
+  heatCooldownRate: 30
+  heatCooldownDelay: 0.5
+  resumeAtFraction: 0.4
+  heat: 0
+  boostedHeatPerShot: 3
 --- !u!4 &762138437
 Transform:
   m_ObjectHideFlags: 0
@@ -519542,6 +519553,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: Sleigh_Christmas
       objectReference: {fileID: 0}
+    - target: {fileID: 7905864920071891551, guid: bdfcb529799320b45aa29f35ea838ab8,
+        type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -560390,7 +560406,11 @@ MonoBehaviour:
   maxHealth: 5000
   invulnerabilityTime: 1
   checkpointManager: {fileID: 0}
+  maxLives: 3
+  respawnInvulnerability: 2
+  drawDebugLabel: 0
   currentHealth: 0
+  lives: 0
   invulnerable: 0
 --- !u!114 &1929513909
 MonoBehaviour:

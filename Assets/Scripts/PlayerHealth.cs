@@ -22,12 +22,16 @@ public class PlayerHealth : MonoBehaviour
     float respawnShieldUntil;
     Vector3 posicionInicial;
     SledController sled;
+    SledWeapons weapons;
 
     void Start()
     {
         currentHealth = maxHealth;
         lives = maxLives;
         sled = GetComponent<SledController>();
+
+        weapons = GetComponent<SledWeapons>();
+        if (weapons == null) weapons = FindObjectOfType<SledWeapons>();
 
         // Incluye startHeight si SledController está en el trineo
         posicionInicial = transform.position;
@@ -55,6 +59,9 @@ public class PlayerHealth : MonoBehaviour
     void LoseLife()
     {
         lives--;
+
+        if (weapons != null)
+            weapons.ResetLaserBoost();
 
         if (lives <= 0)
         {
