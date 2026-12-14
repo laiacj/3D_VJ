@@ -33,6 +33,16 @@ public class SledController : MonoBehaviour
     public float shieldRadius = 2.5f;
     public Color shieldColor = new Color(0.3f, 0.8f, 1f, 0.3f);
 
+    [Header("Stop")]
+    public float stopAfterSeconds = 60f;   // Time until it starts braking (0 = never stops)
+    public float brakeDuration = 5f;       // Seconds to go from full speed to 0
+
+    public bool HasStopped { get; private set; }
+    public float CurrentSpeed => currentSpeed;
+
+    float currentSpeed;
+    float elapsed;
+
     // Read by the camera
     public Vector2 Offset { get; private set; }
     public Vector2 SmoothInput { get; private set; }
@@ -64,6 +74,7 @@ public class SledController : MonoBehaviour
         rail.y += startHeight;
 
         CreateShield();
+        currentSpeed = forwardSpeed;
     }
 
     void Update()
@@ -73,7 +84,21 @@ public class SledController : MonoBehaviour
 
         HandleBarrelRoll(input);
 
-        rail.z += forwardSpeed * Time.deltaTime;
+        elapsed += Time.deltaTime;
+
+        if (stopAfterSeconds > 0f && elapsed >= stopAfterSeconds)
+        {
+            // Linear braking down to 0
+            float decel = brakeDuration > 0f ? forwardSpeed / brakeDuration : forwardSpeed * 1000f;
+            currentSpeed = Mathf.MoveTowards(currentSpeed, 0f, decel * Time.deltaTime);
+            if (currentSpeed <= 0f) HasStopped = true;
+        }
+        else
+        {
+            currentSpeed = forwardSpeed;
+        }
+
+        rail.z += currentSpeed * Time.deltaTime;
 
         float speed = lateralSpeed * (rollTimer >= 0f ? rollDashBoost : 1f);
         Vector2 move = SmoothInput * speed * Time.deltaTime;
@@ -204,5 +229,6 @@ public class SledController : MonoBehaviour
         SmoothInput = Vector2.zero;
         transform.position = rail;
         transform.rotation = Quaternion.identity;
+        currentSpeed = forwardSpeed;
     }
 }
