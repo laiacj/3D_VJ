@@ -84,7 +84,6 @@ public class SledController : MonoBehaviour
 
         float newY = Mathf.Clamp(offset.y + move.y, -moveRange.y, moveRange.y);
         if (!Blocked(rail + new Vector3(offset.x, newY, 0f))) offset.y = newY;
-
         Offset = offset;
         transform.position = rail + new Vector3(offset.x, offset.y, 0f);
 

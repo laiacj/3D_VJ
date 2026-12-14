@@ -251,6 +251,8 @@ public class GrinchEnemy : MonoBehaviour, IDamageable
     {
         if (state == State.Vanishing) return;
 
+        SpawnEffect(explosionPrefab);
+
         health -= damage;
         if (health > 0) return;
 
