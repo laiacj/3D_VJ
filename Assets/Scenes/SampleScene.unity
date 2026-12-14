@@ -282330,85 +282330,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 964681654}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &964704462
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 964704464}
-  - component: {fileID: 964704463}
-  m_Layer: 0
-  m_Name: SledWeapons (1)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &964704463
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 964704462}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6cb9fefa5790ca64f8ead33979cc96f4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  sled: {fileID: 0}
-  cam: {fileID: 0}
-  muzzle: {fileID: 0}
-  bombPrefab: {fileID: 2126196092166655734, guid: 0f1f8d44f93c0064f911e8f5fb0d8ed6,
-    type: 3}
-  bombExplosionPrefab: {fileID: 5162910912013668194, guid: cf82839c411151342a7b2337bda9fb34,
-    type: 3}
-  aimDistance: 120
-  laserDamage: 10
-  laserRange: 150
-  laserFireRate: 0.12
-  laserRadius: 0.5
-  beamWidth: 0.15
-  laserColor: {r: 1, g: 0.2, b: 0.2, a: 1}
-  bombsPerBurst: 4
-  bombInterval: 0.08
-  bombCooldown: 1.5
-  bombSpeed: 35
-  bombSpread: 3
-  bombDamage: 40
-  bombRadius: 6
-  bombScale: 1
-  crosshairSize: 48
-  crosshairColor: {r: 1, g: 0, b: 0, a: 0.9}
-  maxBombs: 12
-  bombRegenTime: 4
-  drawCodeCrosshair: 1
-  bombsLeft: 0
-  maxHeat: 100
-  heatPerShot: 6
-  heatCooldownRate: 30
-  heatCooldownDelay: 0.5
-  resumeAtFraction: 0.4
-  heat: 0
-  boostedHeatPerShot: 3
---- !u!4 &964704464
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 964704462}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 140.21776, y: -0.000021019276, z: 143.53897}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &964906464 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8991091930390453267, guid: 407cec0499750964c87373d454cba99e,
@@ -561758,7 +561679,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a639ecdfc46e0f84e94932665cc9c189, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 5000
+  maxHealth: 100
   invulnerabilityTime: 1
   checkpointManager: {fileID: 0}
   maxLives: 3
@@ -627469,5 +627390,4 @@ SceneRoots:
   - {fileID: 762138437}
   - {fileID: 1164128936}
   - {fileID: 2092512725}
-  - {fileID: 964704464}
   - {fileID: 761448810}
