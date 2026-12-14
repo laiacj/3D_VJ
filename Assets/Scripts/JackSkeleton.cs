@@ -31,7 +31,9 @@ public class JackEnemy : MonoBehaviour, IDamageable
 
     [Header("Health")]
     public int health = 100;
-    public GameObject deathEffectPrefab;   // Explosion when he dies
+    public GameObject deathEffectPrefab;// Explosion when he dies
+    public GameObject supplyRingPrefab;
+    [Range(0f, 1f)] public float dropChance = 0.1f;
 
     [Header("Appear")]
     public float appearTime = 0.7f;              // Seconds to pop in
@@ -194,6 +196,11 @@ public class JackEnemy : MonoBehaviour, IDamageable
         {
             GameObject fx = Instantiate(deathEffectPrefab, transform.position, Quaternion.identity);
             Destroy(fx, 3f);
+        }
+
+        if (supplyRingPrefab != null && Random.value <= dropChance)
+        {
+            Instantiate(supplyRingPrefab, transform.position, Quaternion.identity);
         }
         Destroy(gameObject);
     }

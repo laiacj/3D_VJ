@@ -22,12 +22,16 @@ public class PlayerHealth : MonoBehaviour
     float respawnShieldUntil;
     Vector3 posicionInicial;
     SledController sled;
+    SledWeapons weapons;
 
     void Start()
     {
         currentHealth = maxHealth;
         lives = maxLives;
         sled = GetComponent<SledController>();
+
+        weapons = GetComponent<SledWeapons>();
+        if (weapons == null) weapons = FindObjectOfType<SledWeapons>();
 
         // Incluye startHeight si SledController está en el trineo
         posicionInicial = transform.position;
@@ -55,6 +59,9 @@ public class PlayerHealth : MonoBehaviour
     void LoseLife()
     {
         lives--;
+
+        if (weapons != null)
+            weapons.ResetLaserBoost();
 
         if (lives <= 0)
         {
@@ -87,5 +94,13 @@ public class PlayerHealth : MonoBehaviour
     {
         if (!drawDebugLabel) return;
         GUI.Label(new Rect(10, 10, 200, 30), "Health: " + currentHealth);
+    }
+
+    public void Heal(int amount)
+    {
+        if (IsGameOver || amount <= 0) return;
+
+        currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
+        Debug.Log($"Supply Ring recogido: +{amount} HP -> Health: {currentHealth}/{maxHealth}");
     }
 }
