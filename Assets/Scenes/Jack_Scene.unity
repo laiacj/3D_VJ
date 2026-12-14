@@ -122,6 +122,143 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &256383853
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 256383855}
+  - component: {fileID: 256383854}
+  m_Layer: 0
+  m_Name: WaveManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &256383854
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 256383853}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8eef6d7fd5e87694eb4b2c01b5a7653e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sled: {fileID: 0}
+  disableOldSpawners: 1
+  grinch:
+    prefab: {fileID: 6686349860842139631, guid: 8c71d7de1be342b469ae0d4ed1f7e8a4,
+      type: 3}
+    distance: 80
+    range: {x: 6, y: 4}
+  jack:
+    prefab: {fileID: 2607963813227849354, guid: 9d44fd47ecad4704a9945abc11aa536a,
+      type: 3}
+    distance: 45
+    range: {x: 4, y: 2}
+  krampus:
+    prefab: {fileID: 1161216196829766151, guid: 1045b46b9f992654a9cfd7ca14e03aa9,
+      type: 3}
+    distance: 25
+    range: {x: 5, y: 2.5}
+  boss:
+    prefab: {fileID: 5953779574781756933, guid: ace5db05b64d77c42abb9ac8394049b6,
+      type: 3}
+    distance: 45
+    range: {x: 4, y: 2}
+  firstDelay: 3
+  fitToLevelDuration: 0
+  levelDuration: 300
+  startWave: 0
+  loop: 0
+  waves:
+  - name: Grinchs
+    duration: 30
+    groups:
+    - type: 0
+      count: 5
+      from: 0
+      to: 1
+  - name: Jacks
+    duration: 30
+    groups:
+    - type: 1
+      count: 2
+      from: 0
+      to: 1
+  - name: Krampus
+    duration: 30
+    groups:
+    - type: 2
+      count: 5
+      from: 0
+      to: 1
+  - name: Mix
+    duration: 55
+    groups:
+    - type: 0
+      count: 6
+      from: 0
+      to: 1
+    - type: 1
+      count: 1
+      from: 0.2
+      to: 1
+    - type: 2
+      count: 1
+      from: 0.4
+      to: 1
+  - name: Mix2
+    duration: 95
+    groups:
+    - type: 0
+      count: 6
+      from: 0
+      to: 1
+    - type: 1
+      count: 1
+      from: 0.2
+      to: 1
+    - type: 2
+      count: 1
+      from: 0.4
+      to: 1
+  - name: FinalBoss
+    duration: 100
+    groups:
+    - type: 3
+      count: 1
+      from: 0
+      to: 0
+  onLevelFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  debugKeys: 1
+  showLabel: 1
+  waveText: {fileID: 0}
+  railCenter: {fileID: 0}
+--- !u!4 &256383855
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 256383853}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &400568913
 GameObject:
   m_ObjectHideFlags: 0
@@ -454,139 +591,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1804906463
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1804906465}
-  - component: {fileID: 1804906464}
-  m_Layer: 0
-  m_Name: WaveManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1804906464
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1804906463}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8eef6d7fd5e87694eb4b2c01b5a7653e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  sled: {fileID: 0}
-  disableOldSpawners: 1
-  grinch:
-    prefab: {fileID: 6686349860842139631, guid: 8c71d7de1be342b469ae0d4ed1f7e8a4,
-      type: 3}
-    distance: 80
-    range: {x: 6, y: 4}
-  jack:
-    prefab: {fileID: 2607963813227849354, guid: 9d44fd47ecad4704a9945abc11aa536a,
-      type: 3}
-    distance: 45
-    range: {x: 4, y: 2}
-  krampus:
-    prefab: {fileID: 1161216196829766151, guid: 1045b46b9f992654a9cfd7ca14e03aa9,
-      type: 3}
-    distance: 25
-    range: {x: 5, y: 2.5}
-  boss:
-    prefab: {fileID: 5953779574781756933, guid: ace5db05b64d77c42abb9ac8394049b6,
-      type: 3}
-    distance: 45
-    range: {x: 4, y: 2}
-  firstDelay: 3
-  fitToLevelDuration: 0
-  levelDuration: 300
-  startWave: 0
-  loop: 0
-  waves:
-  - name: Grinchs
-    duration: 30
-    groups:
-    - type: 0
-      count: 5
-      from: 0
-      to: 1
-  - name: Jacks
-    duration: 30
-    groups:
-    - type: 1
-      count: 2
-      from: 0
-      to: 1
-  - name: Krampus
-    duration: 30
-    groups:
-    - type: 2
-      count: 5
-      from: 0
-      to: 1
-  - name: Mix
-    duration: 55
-    groups:
-    - type: 0
-      count: 6
-      from: 0
-      to: 1
-    - type: 1
-      count: 1
-      from: 0.2
-      to: 1
-    - type: 2
-      count: 1
-      from: 0.4
-      to: 1
-  - name: Mix2
-    duration: 95
-    groups:
-    - type: 0
-      count: 6
-      from: 0
-      to: 1
-    - type: 1
-      count: 1
-      from: 0.2
-      to: 1
-    - type: 2
-      count: 1
-      from: 0.4
-      to: 1
-  - name: FinalBoss
-    duration: 10
-    groups: []
-  onLevelFinished:
-    m_PersistentCalls:
-      m_Calls: []
-  debugKeys: 1
-  showLabel: 1
-  waveText: {fileID: 0}
-  railCenter: {fileID: 0}
---- !u!4 &1804906465
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1804906463}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1898712163
 GameObject:
   m_ObjectHideFlags: 0
@@ -639,74 +643,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &1136370338414381438
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 4009010332794602267, guid: ace5db05b64d77c42abb9ac8394049b6,
-        type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4009010332794602267, guid: ace5db05b64d77c42abb9ac8394049b6,
-        type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4009010332794602267, guid: ace5db05b64d77c42abb9ac8394049b6,
-        type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4009010332794602267, guid: ace5db05b64d77c42abb9ac8394049b6,
-        type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4009010332794602267, guid: ace5db05b64d77c42abb9ac8394049b6,
-        type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4009010332794602267, guid: ace5db05b64d77c42abb9ac8394049b6,
-        type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4009010332794602267, guid: ace5db05b64d77c42abb9ac8394049b6,
-        type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4009010332794602267, guid: ace5db05b64d77c42abb9ac8394049b6,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4009010332794602267, guid: ace5db05b64d77c42abb9ac8394049b6,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4009010332794602267, guid: ace5db05b64d77c42abb9ac8394049b6,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5953779574781756933, guid: ace5db05b64d77c42abb9ac8394049b6,
-        type: 3}
-      propertyPath: m_Name
-      value: BossChest
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: ace5db05b64d77c42abb9ac8394049b6, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -716,5 +652,4 @@ SceneRoots:
   - {fileID: 400568916}
   - {fileID: 1898712165}
   - {fileID: 766737739}
-  - {fileID: 1804906465}
-  - {fileID: 1136370338414381438}
+  - {fileID: 256383855}

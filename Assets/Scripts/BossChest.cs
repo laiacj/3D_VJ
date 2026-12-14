@@ -5,35 +5,42 @@ public class BossChest : MonoBehaviour, IDamageable
 {
     enum Phase { Biting, Vulnerable, Dead }
 
-    [Header("Position (distance from the camera)")]
-    public float farDepth = 45f;          // Where it floats in phase 2
-    public float biteDepth = 14f;         // Where it is during the bites
+    [Header("Position")]
+    public float farAhead = 35f;
+    public float biteAhead = 0.5f;
+    public float idleScreenY = 0.65f;
+    public float biteYOffset = 0f;
     public float moveSmoothTime = 0.5f;
+    public float lungeSmoothTime = 0.09f;
     public float startDelay = 1.5f;
+    public float modelYaw = 0f;
 
     [Header("Phase 1: bites")]
     public int bitesPerRound = 2;
-    public Vector2 zoneMin = new Vector2(0.2f, 0.25f);   // Screen area where bites can land (0..1)
+    public Vector2 zoneMin = new Vector2(0.2f, 0.25f);
     public Vector2 zoneMax = new Vector2(0.8f, 0.75f);
-    public float biteRadius = 0.14f;      // As a fraction of the screen height
-    public float warnTime = 1.3f;         // Marked area before the bite
-    public float biteHitDelay = 0.25f;    // Seconds from the animation start to the hit
+    public float biteRadius = 0.14f;
+    public float warnTime = 1.3f;
+    public float biteHitDelay = 0.28f;
+    public float biteHoldTime = 0.22f;
     public float recoverTime = 0.8f;
     public int biteDamage = 25;
     public string biteTrigger = "Bite";
-    public Color warnColor = new Color(1f, 0.15f, 0.1f);
+    public Color warnColor = new Color(1f, 0.12f, 0.08f);
+    [Range(0f, 1f)] public float warnOuterAlpha = 0.65f;
+    [Range(0f, 1f)] public float warnInnerAlpha = 0.88f;
 
     [Header("Phase 2: vulnerable")]
     public int maxHealth = 300;
     public float vulnerableTime = 10f;
-    public float driftAmount = 0.12f;     // Side to side sway (screen fraction)
+    public float driftAmount = 0.12f;
 
     [Header("Effects (optional)")]
     public GameObject biteEffectPrefab;
     public GameObject deathEffectPrefab;
     public UnityEngine.Events.UnityEvent onDefeated;
 
-    [HideInInspector] public Transform target;   // Set by the WaveManager
+    [HideInInspector] public Transform target;
 
     public int Health { get; private set; }
     public float Health01 => (float)Health / maxHealth;
@@ -45,6 +52,7 @@ public class BossChest : MonoBehaviour, IDamageable
 
     Vector2 curPos = new Vector2(0.5f, 0.5f), targetPos = new Vector2(0.5f, 0.5f), posVel;
     float curDepth, targetDepth, depthVel;
+    float posSmooth, depthSmooth;
     float swayTime;
 
     GameObject markerOuter, markerInner;
@@ -54,7 +62,8 @@ public class BossChest : MonoBehaviour, IDamageable
     {
         Health = maxHealth;
         animator = GetComponentInChildren<Animator>();
-        curDepth = targetDepth = farDepth;
+        posSmooth = moveSmoothTime;
+        depthSmooth = moveSmoothTime * 1.5f;
     }
 
     void Start()
@@ -66,15 +75,32 @@ public class BossChest : MonoBehaviour, IDamageable
         }
         if (target != null) playerHealth = target.GetComponent<PlayerHealth>();
 
-        cam = Camera.main;
+        FindCamera();
+        if (cam == null)
+        {
+            Debug.LogWarning("BossChest: no camera found (needs the FollowPlayer script on it)");
+            return;
+        }
+
+        curPos = targetPos = new Vector2(0.5f, idleScreenY);
+        curDepth = targetDepth = FarDepth();
         discTex = MakeDisc();
         PlaceBoss();
         StartCoroutine(Fight());
     }
 
+    void FindCamera()
+    {
+        if (cam != null) return;
+
+        FollowPlayer fp = FindObjectOfType<FollowPlayer>();
+        if (fp != null) cam = fp.GetComponent<Camera>();
+
+        if (cam == null) cam = Camera.main;
+    }
+
     void Update()
     {
-        if (cam == null) cam = Camera.main;
         if (cam == null || phase == Phase.Dead) return;
 
         Vector2 goal = targetPos;
@@ -85,8 +111,8 @@ public class BossChest : MonoBehaviour, IDamageable
             goal.y += Mathf.Sin(swayTime * 0.9f) * driftAmount * 0.5f;
         }
 
-        curPos = Vector2.SmoothDamp(curPos, goal, ref posVel, moveSmoothTime);
-        curDepth = Mathf.SmoothDamp(curDepth, targetDepth, ref depthVel, moveSmoothTime * 1.5f);
+        curPos = Vector2.SmoothDamp(curPos, goal, ref posVel, posSmooth);
+        curDepth = Mathf.SmoothDamp(curDepth, targetDepth, ref depthVel, depthSmooth);
         PlaceBoss();
     }
 
@@ -96,10 +122,15 @@ public class BossChest : MonoBehaviour, IDamageable
         transform.position = cam.ViewportToWorldPoint(new Vector3(curPos.x, curPos.y, curDepth));
 
         Vector3 toCam = cam.transform.position - transform.position;
-        if (toCam.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(toCam);
+        if (toCam.sqrMagnitude > 0.01f)
+            transform.rotation = Quaternion.LookRotation(toCam) * Quaternion.Euler(0f, modelYaw, 0f);
     }
 
-    // ---------- Fight ----------
+    void SetNormalMovement()
+    {
+        posSmooth = moveSmoothTime;
+        depthSmooth = moveSmoothTime * 1.5f;
+    }
 
     IEnumerator Fight()
     {
@@ -107,11 +138,10 @@ public class BossChest : MonoBehaviour, IDamageable
 
         while (phase != Phase.Dead)
         {
-            // PHASE 1
             phase = Phase.Biting;
-            targetDepth = biteDepth;
-            targetPos = new Vector2(0.5f, 0.5f);
-            yield return new WaitForSeconds(1.2f);
+            targetDepth = FarDepth();
+            targetPos = new Vector2(0.5f, idleScreenY);
+            yield return new WaitForSeconds(0.6f);
 
             Vector2 last = new Vector2(-1f, -1f);
             for (int i = 0; i < bitesPerRound; i++)
@@ -121,10 +151,10 @@ public class BossChest : MonoBehaviour, IDamageable
                 yield return Bite(zone);
             }
 
-            // PHASE 2
             phase = Phase.Vulnerable;
-            targetDepth = farDepth;
-            targetPos = new Vector2(0.5f, 0.55f);
+            SetNormalMovement();
+            targetDepth = FarDepth();
+            targetPos = new Vector2(0.5f, idleScreenY);
             yield return new WaitForSeconds(vulnerableTime);
         }
     }
@@ -135,7 +165,6 @@ public class BossChest : MonoBehaviour, IDamageable
         for (int i = 0; i < 10; i++)
         {
             z = new Vector2(Random.Range(zoneMin.x, zoneMax.x), Random.Range(zoneMin.y, zoneMax.y));
-            // The second bite lands somewhere clearly different
             if (avoid.x < 0f || Vector2.Distance(z, avoid) > biteRadius * 2.5f) break;
         }
         return z;
@@ -144,9 +173,11 @@ public class BossChest : MonoBehaviour, IDamageable
     IEnumerator Bite(Vector2 zone)
     {
         ShowMarker(zone);
-        targetPos = zone;                 // The boss moves over the area
 
-        // Warning: the inner disc fills up
+        SetNormalMovement();
+        targetDepth = FarDepth();
+        targetPos = new Vector2(zone.x, idleScreenY);
+
         float t = 0f;
         while (t < warnTime)
         {
@@ -155,23 +186,34 @@ public class BossChest : MonoBehaviour, IDamageable
             yield return null;
         }
 
-        if (animator != null && !string.IsNullOrEmpty(biteTrigger)) animator.SetTrigger(biteTrigger);
+        posSmooth = lungeSmoothTime;
+        depthSmooth = lungeSmoothTime;
+        targetPos = new Vector2(zone.x, zone.y + biteYOffset);
+        targetDepth = BiteDepth();
+
+        if (animator != null && !string.IsNullOrEmpty(biteTrigger))
+            animator.SetTrigger(biteTrigger);
+
         yield return new WaitForSeconds(biteHitDelay);
 
         if (biteEffectPrefab != null)
         {
-            Vector3 p = cam.ViewportToWorldPoint(new Vector3(zone.x, zone.y, biteDepth));
+            Vector3 p = cam.ViewportToWorldPoint(new Vector3(zone.x, zone.y, BiteDepth()));
             Destroy(Instantiate(biteEffectPrefab, p, Quaternion.identity), 3f);
         }
 
         if (SledInside(zone) && playerHealth != null)
-            playerHealth.TakeDamage(biteDamage);   // Ignored during the barrel roll
+            playerHealth.TakeDamage(biteDamage);
 
         HideMarker();
+        yield return new WaitForSeconds(biteHoldTime);
+
+        SetNormalMovement();
+        targetDepth = FarDepth();
+        targetPos = new Vector2(0.5f, idleScreenY);
         yield return new WaitForSeconds(recoverTime);
     }
 
-    // Is the sled inside the area, as seen on screen?
     bool SledInside(Vector2 zone)
     {
         if (target == null || cam == null) return false;
@@ -183,11 +225,18 @@ public class BossChest : MonoBehaviour, IDamageable
         return Mathf.Sqrt(dx * dx + dy * dy) <= biteRadius;
     }
 
-    // ---------- Damage ----------
+    float SledDepth()
+    {
+        if (cam == null || target == null) return 10f;
+        return Vector3.Dot(target.position - cam.transform.position, cam.transform.forward);
+    }
+
+    float BiteDepth() { return SledDepth() + biteAhead; }
+    float FarDepth() { return SledDepth() + farAhead; }
 
     public void TakeHit(int damage)
     {
-        if (phase != Phase.Vulnerable) return;   // Only hurt while it is far away
+        if (phase != Phase.Vulnerable) return;
 
         Health -= damage;
         if (Health <= 0) Die();
@@ -205,8 +254,6 @@ public class BossChest : MonoBehaviour, IDamageable
         onDefeated.Invoke();
         Destroy(gameObject);
     }
-
-    // ---------- Area marker ----------
 
     float WorldRadius(float depth)
     {
@@ -237,19 +284,20 @@ public class BossChest : MonoBehaviour, IDamageable
     {
         if (markerOuter == null || cam == null) return;
 
-        float depth = biteDepth - 1f;    // Slightly in front of the boss
+        float depth = Mathf.Max(cam.nearClipPlane + 0.5f, SledDepth());
         Vector3 pos = cam.ViewportToWorldPoint(new Vector3(zone.x, zone.y, depth));
         float size = WorldRadius(depth) * 2f;
 
+        float outerA = Mathf.Clamp01(warnOuterAlpha + 0.12f * Mathf.Sin(Time.time * 15f));
         markerOuter.transform.SetPositionAndRotation(pos, cam.transform.rotation);
         markerOuter.transform.localScale = Vector3.one * size;
         markerOuter.GetComponent<Renderer>().material.color =
-            new Color(warnColor.r, warnColor.g, warnColor.b, 0.25f + 0.1f * Mathf.Sin(Time.time * 15f));
+            new Color(warnColor.r, warnColor.g, warnColor.b, outerA);
 
         markerInner.transform.SetPositionAndRotation(pos, cam.transform.rotation);
         markerInner.transform.localScale = Vector3.one * size * Mathf.Clamp01(progress);
         markerInner.GetComponent<Renderer>().material.color =
-            new Color(warnColor.r, warnColor.g, warnColor.b, 0.55f);
+            new Color(warnColor.r, warnColor.g, warnColor.b, warnInnerAlpha);
     }
 
     void HideMarker()
@@ -268,8 +316,8 @@ public class BossChest : MonoBehaviour, IDamageable
             for (int x = 0; x < n; x++)
             {
                 float d = Vector2.Distance(new Vector2(x, y), c) / (n / 2f);
-                float a = Mathf.Clamp01((1f - d) * 6f);          // Soft edge
-                bool ring = d > 0.9f && d < 1f;                   // Brighter border
+                float a = Mathf.Clamp01((1f - d) * 10f);
+                bool ring = d > 0.88f && d < 1f;
                 t.SetPixel(x, y, new Color(1f, 1f, 1f, ring ? 1f : a));
             }
         t.Apply();
@@ -277,8 +325,6 @@ public class BossChest : MonoBehaviour, IDamageable
     }
 
     void OnDestroy() { HideMarker(); }
-
-    // ---------- Temporary health bar ----------
 
     void OnGUI()
     {
