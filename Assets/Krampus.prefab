@@ -122,6 +122,9 @@ MonoBehaviour:
     type: 3}
   hitEffectPrefab: {fileID: 5162910912013668194, guid: cf82839c411151342a7b2337bda9fb34,
     type: 3}
+  shieldPowerUpPrefab: {fileID: 3534273819607879479, guid: 292c73119d0e8ea419e6d7e1b93d278c,
+    type: 3}
+  dropChance: 1
   target: {fileID: 0}
 --- !u!1 &1284584022616616148
 GameObject:
