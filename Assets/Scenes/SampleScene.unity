@@ -148688,13 +148688,6 @@ MonoBehaviour:
   startWave: 0
   loop: 0
   waves:
-  - name: Krampus
-    duration: 30
-    groups:
-    - type: 2
-      count: 5
-      from: 0
-      to: 1
   - name: Grinchs
     duration: 30
     groups:
@@ -148707,6 +148700,13 @@ MonoBehaviour:
     groups:
     - type: 1
       count: 2
+      from: 0
+      to: 1
+  - name: Krampus
+    duration: 30
+    groups:
+    - type: 2
+      count: 5
       from: 0
       to: 1
   - name: Mix
