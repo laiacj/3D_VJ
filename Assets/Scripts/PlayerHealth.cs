@@ -14,6 +14,13 @@ public class PlayerHealth : MonoBehaviour
     public int currentHealth;
     public int lives;
 
+    [Header("Power-Up Shield")]
+    public GameObject shieldVisual;
+
+    float shieldTimer;
+    public bool HasShield => shieldTimer > 0f;
+    public float ShieldTimeRemaining => Mathf.Max(0f, shieldTimer);
+
     [HideInInspector] public bool invulnerable;   // Set by the barrel roll shield
 
     public bool IsGameOver { get; private set; }
@@ -26,6 +33,9 @@ public class PlayerHealth : MonoBehaviour
 
     void Start()
     {
+        if (shieldVisual != null)
+            shieldVisual.SetActive(false);
+
         currentHealth = maxHealth;
         lives = maxLives;
         sled = GetComponent<SledController>();
@@ -44,7 +54,7 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(int amount)
     {
-        if (IsGameOver || invulnerable) return;
+        if (IsGameOver || invulnerable || HasShield) return;
         if (Time.time < lastHitTime + invulnerabilityTime) return;
         if (Time.time < respawnShieldUntil) return;
 
@@ -62,6 +72,10 @@ public class PlayerHealth : MonoBehaviour
 
         if (weapons != null)
             weapons.ResetLaserBoost();
+
+        shieldTimer = 0f;
+        if (shieldVisual != null)
+            shieldVisual.SetActive(false);
 
         if (lives <= 0)
         {
@@ -102,5 +116,46 @@ public class PlayerHealth : MonoBehaviour
 
         currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
         Debug.Log($"Supply Ring recogido: +{amount} HP -> Health: {currentHealth}/{maxHealth}");
+    }
+
+    void Update()
+    {
+        if (shieldTimer > 0f)
+        {
+            shieldTimer -= Time.deltaTime;
+
+            if (shieldVisual != null)
+            {
+                if (shieldTimer <= 0f)
+                {
+                    shieldVisual.SetActive(false);
+                }
+                else if (shieldTimer <= 2f)
+                {
+                    // Parpadeo rápido los últimos 2 segundos para avisar
+                    bool visible = Mathf.FloorToInt(shieldTimer * 10f) % 2 == 0;
+                    shieldVisual.SetActive(visible);
+                }
+                else if (!shieldVisual.activeSelf)
+                {
+                    shieldVisual.SetActive(true);
+                }
+            }
+
+            if (shieldTimer <= 0f)
+            {
+                shieldTimer = 0f;
+                Debug.Log("Escudo terminado.");
+            }
+        }
+    }
+
+    public void ActivateShield(float duration)
+    {
+        shieldTimer = duration;
+        if (shieldVisual != null)
+            shieldVisual.SetActive(true);
+
+        Debug.Log($"¡Escudo activado durante {duration} segundos!");
     }
 }
