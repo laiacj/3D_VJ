@@ -95,4 +95,12 @@ public class PlayerHealth : MonoBehaviour
         if (!drawDebugLabel) return;
         GUI.Label(new Rect(10, 10, 200, 30), "Health: " + currentHealth);
     }
+
+    public void Heal(int amount)
+    {
+        if (IsGameOver || amount <= 0) return;
+
+        currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
+        Debug.Log($"Supply Ring recogido: +{amount} HP -> Health: {currentHealth}/{maxHealth}");
+    }
 }
