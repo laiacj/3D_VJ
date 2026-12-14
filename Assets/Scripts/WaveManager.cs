@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 
-public enum EnemyType { Grinch, Jack, Krampus }
+public enum EnemyType { Grinch, Jack, Krampus, Boss }
 
 [System.Serializable]
 public class SpawnGroup
@@ -40,6 +40,7 @@ public class WaveManager : MonoBehaviour
     public EnemyConfig grinch = new EnemyConfig { distance = 80f, range = new Vector2(6f, 4f) };
     public EnemyConfig jack = new EnemyConfig { distance = 45f, range = new Vector2(4f, 2f) };
     public EnemyConfig krampus = new EnemyConfig { distance = 25f, range = new Vector2(5f, 2.5f) };
+    public EnemyConfig boss = new EnemyConfig();
 
     [Header("Level duration")]
     public float firstDelay = 3f;                       // Seconds before the first wave
@@ -229,8 +230,14 @@ public class WaveManager : MonoBehaviour
     {
         if (sled == null) return;
 
-        EnemyConfig c = type == EnemyType.Grinch ? grinch
-                      : type == EnemyType.Jack ? jack : krampus;
+        EnemyConfig c;
+        switch (type)
+        {
+            case EnemyType.Grinch: c = grinch; break;
+            case EnemyType.Jack: c = jack; break;
+            case EnemyType.Krampus: c = krampus; break;
+            default: c = boss; break;
+        }
 
         if (c.prefab == null)
         {
@@ -257,6 +264,8 @@ public class WaveManager : MonoBehaviour
                 var je = go.GetComponent<JackEnemy>(); if (je != null) je.target = sled; break;
             case EnemyType.Krampus:
                 var ke = go.GetComponent<KrampusEnemy>(); if (ke != null) ke.target = sled; break;
+            case EnemyType.Boss:
+                var be = go.GetComponent<BossChest>(); if (be != null) be.target = sled; break;
         }
 
         alive.Add(go);
