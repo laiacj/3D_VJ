@@ -47,6 +47,10 @@ public class WaveManager : MonoBehaviour
     public bool fitToLevelDuration = false;             // Scale the waves so they add up to levelDuration
     public float levelDuration = 180f;                  // Total seconds of the level (only if fitToLevelDuration)
 
+    [Header("Checkpoints")]
+    public bool restartWaveFromStart = true;            // On respawn, the wave restarts from its beginning
+    public float respawnDelay = 2f;                     // Pause before enemies come back after a respawn
+
     [Header("Waves")]
     public int startWave = 0;                           // For testing: start at this wave (0 = first)
     public bool loop = false;                           // Repeat the waves when they finish
@@ -84,6 +88,11 @@ public class WaveManager : MonoBehaviour
 
     readonly List<GameObject> alive = new List<GameObject>();
     bool skipRequested;
+    Coroutine levelRoutine;
+    float timeScale = 1f;
+    int firstWaveIndex;
+    float startZ;
+    SledController sledController;
 
     public Transform railCenter;
     Vector2 initialSledXY;
@@ -99,6 +108,8 @@ public class WaveManager : MonoBehaviour
         }
         if (sled != null)
         {
+            sledController = sled.GetComponent<SledController>();
+            startZ = sled.position.z;
             hasRailParent = sled.parent != null;
             initialSledXY = hasRailParent
                 ? new Vector2(sled.localPosition.x, sled.localPosition.y)
@@ -112,7 +123,12 @@ public class WaveManager : MonoBehaviour
             foreach (var s in FindObjectsOfType<KrampusSpawner>()) s.enabled = false;
         }
 
-        StartCoroutine(RunLevel());
+        if (waves == null || waves.Length == 0) return;
+
+        timeScale = (fitToLevelDuration && RawTotal() > 0f) ? levelDuration / RawTotal() : 1f;
+        firstWaveIndex = Mathf.Clamp(startWave, 0, waves.Length - 1);
+
+        levelRoutine = StartCoroutine(RunLevel(firstWaveIndex, 0f, firstDelay));
     }
 
     void Update()
@@ -125,14 +141,11 @@ public class WaveManager : MonoBehaviour
             if (Input.GetKeyDown(KeyCode.F4)) skipRequested = true;
         }
 
-        // Esto debe ejecutarse SIEMPRE, aunque desactives debugKeys
         if (waveText != null)
         {
             waveText.gameObject.SetActive(showLabel);
             if (showLabel)
-            {
                 waveText.text = Finished ? "LEVEL FINISHED!" : $"WAVE {CurrentWave + 1}";
-            }
         }
     }
 
@@ -144,29 +157,68 @@ public class WaveManager : MonoBehaviour
         return total;
     }
 
-    IEnumerator RunLevel()
+    // ---------- Checkpoints ----------
+
+    // Called by PlayerHealth after the sled has been teleported.
+    // checkpointZ = Z of the place where the sled respawns.
+    public void OnPlayerRespawn(float checkpointZ)
+    {
+        if (waves == null || waves.Length == 0) return;
+
+        // How many seconds of level the sled had travelled when it reached that point
+        float speed = sledController != null ? sledController.forwardSpeed : 15f;
+        float sledTime = Mathf.Max(0f, (checkpointZ - startZ) / Mathf.Max(0.1f, speed));
+        float levelTime = Mathf.Max(0f, sledTime - firstDelay);
+
+        // Which wave was running at that moment
+        int index = firstWaveIndex;
+        float timeIn = 0f;
+        float acc = 0f;
+        for (int i = firstWaveIndex; i < waves.Length; i++)
+        {
+            float d = Mathf.Max(0.1f, waves[i].duration * timeScale);
+            if (levelTime < acc + d) { index = i; timeIn = levelTime - acc; break; }
+            acc += d;
+            index = i;
+            timeIn = d;
+        }
+        if (restartWaveFromStart) timeIn = 0f;
+
+        ClearEnemies();
+        Finished = false;
+
+        if (levelRoutine != null) StopCoroutine(levelRoutine);
+        levelRoutine = StartCoroutine(RunLevel(index, timeIn, respawnDelay));
+
+        Debug.Log("WaveManager: respawn at z=" + checkpointZ + " -> wave " + (index + 1));
+    }
+
+    void ClearEnemies()
+    {
+        foreach (GameObject o in alive) if (o != null) Destroy(o);
+        alive.Clear();
+        foreach (var g in FindObjectsOfType<GiftProjectile>()) Destroy(g.gameObject);
+    }
+
+    // ---------- Waves ----------
+
+    IEnumerator RunLevel(int i, float timeIn, float delay)
     {
         yield return null;
-        if (waves == null || waves.Length == 0) yield break;
-
-        yield return new WaitForSeconds(firstDelay);
-
-        float scale = 1f;
-        if (fitToLevelDuration && RawTotal() > 0f)
-            scale = levelDuration / RawTotal();
-
-        int i = Mathf.Clamp(startWave, 0, waves.Length - 1);
+        yield return new WaitForSeconds(delay);
 
         while (true)
         {
             Wave w = waves[i];
             CurrentWave = i;
-            WaveDuration = Mathf.Max(0.1f, w.duration * scale);
-            WaveTime = 0f;
+            WaveDuration = Mathf.Max(0.1f, w.duration * timeScale);
+            WaveTime = Mathf.Min(timeIn, WaveDuration);
+            timeIn = 0f;
             skipRequested = false;
 
             List<Event> events = BuildEvents(w);
             int next = 0;
+            while (next < events.Count && events[next].time < WaveTime) next++;   // Skip what already "happened"
 
             while (WaveTime < WaveDuration && !skipRequested)
             {
@@ -180,11 +232,7 @@ public class WaveManager : MonoBehaviour
                 yield return null;
             }
 
-            if (skipRequested)
-            {
-                foreach (GameObject o in alive) if (o != null) Destroy(o);
-                alive.Clear();
-            }
+            if (skipRequested) ClearEnemies();
 
             i++;
             if (i >= waves.Length)

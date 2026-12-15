@@ -36,12 +36,15 @@ public class SledController : MonoBehaviour
     [Header("Stop")]
     public float stopAfterSeconds = 60f;   // Time until it starts braking (0 = never stops)
     public float brakeDuration = 5f;       // Seconds to go from full speed to 0
+    public float brakeDescent = 4f;
 
     public bool HasStopped { get; private set; }
     public float CurrentSpeed => currentSpeed;
 
     float currentSpeed;
     float elapsed;
+    float startZ;
+    float descentApplied;
 
     // Read by the camera
     public Vector2 Offset { get; private set; }
@@ -72,7 +75,7 @@ public class SledController : MonoBehaviour
         health = GetComponent<PlayerHealth>();
         rail = transform.position;
         rail.y += startHeight;
-
+        startZ = rail.z;
         CreateShield();
         currentSpeed = forwardSpeed;
     }
@@ -91,6 +94,11 @@ public class SledController : MonoBehaviour
             // Linear braking down to 0
             float decel = brakeDuration > 0f ? forwardSpeed / brakeDuration : forwardSpeed * 1000f;
             currentSpeed = Mathf.MoveTowards(currentSpeed, 0f, decel * Time.deltaTime);
+            float progress = forwardSpeed > 0f ? 1f - currentSpeed / forwardSpeed : 1f;
+            progress = Mathf.SmoothStep(0f, 1f, progress);      // Soft start and end
+            float targetDescent = brakeDescent * progress;
+            rail.y -= targetDescent - descentApplied;
+            descentApplied = targetDescent;
             if (currentSpeed <= 0f) HasStopped = true;
         }
         else
@@ -225,10 +233,16 @@ public class SledController : MonoBehaviour
     public void Teleport(Vector3 targetPosition)
     {
         rail = targetPosition;
+        descentApplied = 0f;
         Offset = Vector2.zero;
         SmoothInput = Vector2.zero;
         transform.position = rail;
         transform.rotation = Quaternion.identity;
         currentSpeed = forwardSpeed;
+        elapsed = forwardSpeed > 0f ? (targetPosition.z - startZ) / forwardSpeed : 0f;
+        HasStopped = false;
+        currentSpeed = forwardSpeed;
+        WaveManager wm = FindObjectOfType<WaveManager>();
+        if (wm != null) wm.OnPlayerRespawn(targetPosition.z);
     }
 }

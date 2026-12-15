@@ -342,7 +342,7 @@ MonoBehaviour:
   headTilt: 90
   tiltTime: 0.8
   freezeAt: 0.95
-  chaseSpeed: 18
+  chaseSpeed: 24
   acceleration: 10
   turnSpeed: 3
   damage: 10

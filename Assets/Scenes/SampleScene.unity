@@ -14,12 +14,12 @@ OcclusionCullingSettings:
 RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 9
-  m_Fog: 0
-  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
-  m_FogMode: 3
+  m_Fog: 1
+  m_FogColor: {r: 0.039215688, g: 0.0627451, b: 0.1882353, a: 1}
+  m_FogMode: 1
   m_FogDensity: 0.01
-  m_LinearFogStart: 0
-  m_LinearFogEnd: 300
+  m_LinearFogStart: 100
+  m_LinearFogEnd: 600
   m_AmbientSkyColor: {r: 0.04091521, g: 0.04091521, b: 0.04091521, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
@@ -148660,7 +148660,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8eef6d7fd5e87694eb4b2c01b5a7653e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sled: {fileID: 0}
+  sled: {fileID: 1929513903}
   disableOldSpawners: 1
   grinch:
     prefab: {fileID: 6686349860842139631, guid: 8c71d7de1be342b469ae0d4ed1f7e8a4,
@@ -148685,62 +148685,75 @@ MonoBehaviour:
   firstDelay: 3
   fitToLevelDuration: 0
   levelDuration: 300
+  restartWaveFromStart: 1
+  respawnDelay: 2
   startWave: 0
   loop: 0
   waves:
-  - name: Grinchs
-    duration: 30
+  - name: 1- Grinchs
+    duration: 20
     groups:
     - type: 0
+      count: 10
+      from: 0
+      to: 1
+  - name: 2- Jacks
+    duration: 30
+    groups:
+    - type: 1
+      count: 13
+      from: 0
+      to: 1
+  - name: 3 - Krampus
+    duration: 20
+    groups:
+    - type: 2
       count: 5
       from: 0
       to: 1
-  - name: Jacks
-    duration: 30
+  - name: 4- Mix
+    duration: 65
+    groups:
+    - type: 0
+      count: 17
+      from: 0
+      to: 1
+    - type: 1
+      count: 10
+      from: 0.2
+      to: 1
+    - type: 2
+      count: 5
+      from: 0.4
+      to: 1
+  - name: 5 - Mix2
+    duration: 90
+    groups:
+    - type: 0
+      count: 35
+      from: 0
+      to: 1
+    - type: 1
+      count: 22
+      from: 0.2
+      to: 1
+    - type: 2
+      count: 12
+      from: 0.4
+      to: 1
+  - name: 6 - Mix3
+    duration: 15
     groups:
     - type: 1
       count: 2
       from: 0
-      to: 1
-  - name: Krampus
-    duration: 30
-    groups:
-    - type: 2
-      count: 5
-      from: 0
-      to: 1
-  - name: Mix
-    duration: 55
-    groups:
-    - type: 0
-      count: 6
-      from: 0
-      to: 1
-    - type: 1
-      count: 1
-      from: 0.2
-      to: 1
+      to: 0
     - type: 2
       count: 1
-      from: 0.4
-      to: 1
-  - name: Mix2
-    duration: 95
-    groups:
-    - type: 0
-      count: 6
       from: 0
-      to: 1
-    - type: 1
-      count: 1
-      from: 0.2
-      to: 1
-    - type: 2
-      count: 1
-      from: 0.4
-      to: 1
-  - name: FinalBoss
-    duration: 100
+      to: 0
+  - name: 7 - FinalBoss
+    duration: 1000
     groups:
     - type: 3
       count: 1
@@ -148751,7 +148764,7 @@ MonoBehaviour:
       m_Calls: []
   debugKeys: 1
   showLabel: 1
-  waveText: {fileID: 0}
+  waveText: {fileID: 683875380}
   railCenter: {fileID: 0}
 --- !u!4 &510134931
 Transform:
@@ -155749,7 +155762,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Normal
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -155783,7 +155796,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 1
-  m_HorizontalAlignment: 1
+  m_HorizontalAlignment: 2
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -155842,8 +155855,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 7.827026, y: 55.1}
-  m_SizeDelta: {x: 130.43, y: 35.128}
+  m_AnchoredPosition: {x: -0.000059128, y: 47.564}
+  m_SizeDelta: {x: 167.293, y: 35.128}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &534260596
 PrefabInstance:
@@ -200981,7 +200994,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -664.57935, y: 195.3871}
+  m_AnchoredPosition: {x: -408, y: 437}
   m_SizeDelta: {x: 304.495, y: 48.629}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &683875380
@@ -201031,8 +201044,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 5
-  m_fontSizeBase: 5
+  m_fontSize: 10
+  m_fontSizeBase: 10
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -521226,6 +521239,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5447784195907718109, guid: bdfcb529799320b45aa29f35ea838ab8,
         type: 3}
+      propertyPath: brakeDescent
+      value: 35
+      objectReference: {fileID: 0}
+    - target: {fileID: 5447784195907718109, guid: bdfcb529799320b45aa29f35ea838ab8,
+        type: 3}
       propertyPath: forwardSpeed
       value: 20
       objectReference: {fileID: 0}
@@ -521233,6 +521251,11 @@ PrefabInstance:
         type: 3}
       propertyPath: lateralSpeed
       value: 18
+      objectReference: {fileID: 0}
+    - target: {fileID: 5447784195907718109, guid: bdfcb529799320b45aa29f35ea838ab8,
+        type: 3}
+      propertyPath: rollCooldown
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 5447784195907718109, guid: bdfcb529799320b45aa29f35ea838ab8,
         type: 3}
@@ -521247,22 +521270,22 @@ PrefabInstance:
     - target: {fileID: 5447784195907718109, guid: bdfcb529799320b45aa29f35ea838ab8,
         type: 3}
       propertyPath: shieldColor.a
-      value: 0.44313726
+      value: 0.13725491
       objectReference: {fileID: 0}
     - target: {fileID: 5447784195907718109, guid: bdfcb529799320b45aa29f35ea838ab8,
         type: 3}
       propertyPath: shieldColor.b
-      value: 0.23294471
+      value: 0.8792453
       objectReference: {fileID: 0}
     - target: {fileID: 5447784195907718109, guid: bdfcb529799320b45aa29f35ea838ab8,
         type: 3}
       propertyPath: shieldColor.g
-      value: 0.4188679
+      value: 0.7122508
       objectReference: {fileID: 0}
     - target: {fileID: 5447784195907718109, guid: bdfcb529799320b45aa29f35ea838ab8,
         type: 3}
       propertyPath: shieldColor.r
-      value: 0.11301528
+      value: 0.389854
       objectReference: {fileID: 0}
     - target: {fileID: 5447784195907718109, guid: bdfcb529799320b45aa29f35ea838ab8,
         type: 3}
@@ -611931,8 +611954,53 @@ PrefabInstance:
     - {fileID: 5804194468933544847, guid: 4864d72417fa6fe4785d1da25a5ac53e, type: 3}
     - {fileID: 5999094534498216300, guid: 4864d72417fa6fe4785d1da25a5ac53e, type: 3}
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1528264982486900251, guid: 4864d72417fa6fe4785d1da25a5ac53e,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2092512730}
   m_SourcePrefab: {fileID: 100100000, guid: 4864d72417fa6fe4785d1da25a5ac53e, type: 3}
+--- !u!1 &2092512726 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1528264982486900251, guid: 4864d72417fa6fe4785d1da25a5ac53e,
+    type: 3}
+  m_PrefabInstance: {fileID: 2092512725}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &2092512727 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3964546573529913592, guid: 4864d72417fa6fe4785d1da25a5ac53e,
+    type: 3}
+  m_PrefabInstance: {fileID: 2092512725}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &2092512728 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2663906750383912786, guid: 4864d72417fa6fe4785d1da25a5ac53e,
+    type: 3}
+  m_PrefabInstance: {fileID: 2092512725}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &2092512729 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2851142755252936056, guid: 4864d72417fa6fe4785d1da25a5ac53e,
+    type: 3}
+  m_PrefabInstance: {fileID: 2092512725}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2092512730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2092512726}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c78c75ef5f2e8424cb4df4ffbfbdf6fa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sled: {fileID: 1794867727}
+  startPoint: {fileID: 0}
+  checkpoint1: {fileID: 2092512729}
+  checkpoint2: {fileID: 2092512728}
+  checkpoint3: {fileID: 2092512727}
 --- !u!1001 &2092539328
 PrefabInstance:
   m_ObjectHideFlags: 0
