@@ -14,6 +14,13 @@ public class PlayerHealth : MonoBehaviour
     public int currentHealth;
     public int lives;
 
+    [Header("Power-Up Shield")]
+    public GameObject shieldVisual;
+
+    float shieldTimer;
+    public bool HasShield => shieldTimer > 0f;
+    public float ShieldTimeRemaining => Mathf.Max(0f, shieldTimer);
+
     [HideInInspector] public bool invulnerable;   // Set by the barrel roll shield
 
     public bool IsGameOver { get; private set; }
@@ -22,12 +29,19 @@ public class PlayerHealth : MonoBehaviour
     float respawnShieldUntil;
     Vector3 posicionInicial;
     SledController sled;
+    SledWeapons weapons;
 
     void Start()
     {
+        if (shieldVisual != null)
+            shieldVisual.SetActive(false);
+
         currentHealth = maxHealth;
         lives = maxLives;
         sled = GetComponent<SledController>();
+
+        weapons = GetComponent<SledWeapons>();
+        if (weapons == null) weapons = FindObjectOfType<SledWeapons>();
 
         // Incluye startHeight si SledController está en el trineo
         posicionInicial = transform.position;
@@ -40,7 +54,7 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(int amount)
     {
-        if (IsGameOver || invulnerable) return;
+        if (IsGameOver || invulnerable || HasShield) return;
         if (Time.time < lastHitTime + invulnerabilityTime) return;
         if (Time.time < respawnShieldUntil) return;
 
@@ -55,6 +69,13 @@ public class PlayerHealth : MonoBehaviour
     void LoseLife()
     {
         lives--;
+
+        if (weapons != null)
+            weapons.ResetLaserBoost();
+
+        shieldTimer = 0f;
+        if (shieldVisual != null)
+            shieldVisual.SetActive(false);
 
         if (lives <= 0)
         {
@@ -87,5 +108,54 @@ public class PlayerHealth : MonoBehaviour
     {
         if (!drawDebugLabel) return;
         GUI.Label(new Rect(10, 10, 200, 30), "Health: " + currentHealth);
+    }
+
+    public void Heal(int amount)
+    {
+        if (IsGameOver || amount <= 0) return;
+
+        currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
+        Debug.Log($"Supply Ring recogido: +{amount} HP -> Health: {currentHealth}/{maxHealth}");
+    }
+
+    void Update()
+    {
+        if (shieldTimer > 0f)
+        {
+            shieldTimer -= Time.deltaTime;
+
+            if (shieldVisual != null)
+            {
+                if (shieldTimer <= 0f)
+                {
+                    shieldVisual.SetActive(false);
+                }
+                else if (shieldTimer <= 2f)
+                {
+                    // Parpadeo rápido los últimos 2 segundos para avisar
+                    bool visible = Mathf.FloorToInt(shieldTimer * 10f) % 2 == 0;
+                    shieldVisual.SetActive(visible);
+                }
+                else if (!shieldVisual.activeSelf)
+                {
+                    shieldVisual.SetActive(true);
+                }
+            }
+
+            if (shieldTimer <= 0f)
+            {
+                shieldTimer = 0f;
+                Debug.Log("Escudo terminado.");
+            }
+        }
+    }
+
+    public void ActivateShield(float duration)
+    {
+        shieldTimer = duration;
+        if (shieldVisual != null)
+            shieldVisual.SetActive(true);
+
+        Debug.Log($"¡Escudo activado durante {duration} segundos!");
     }
 }

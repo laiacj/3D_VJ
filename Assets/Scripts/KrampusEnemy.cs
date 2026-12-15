@@ -32,6 +32,10 @@ public class KrampusEnemy : MonoBehaviour, IDamageable
     public GameObject deathEffectPrefab;
     public GameObject hitEffectPrefab;
 
+    [Header("Power-Up Drop")]
+    public GameObject shieldPowerUpPrefab;
+    [Range(0f, 1f)] public float dropChance = 0.1f;
+
     [HideInInspector] public Transform target;
 
     State state = State.Waiting;
@@ -269,6 +273,12 @@ public class KrampusEnemy : MonoBehaviour, IDamageable
             GameObject fx = Instantiate(deathEffectPrefab, transform.position, Quaternion.identity);
             Destroy(fx, 3f);
         }
+
+        if (shieldPowerUpPrefab != null && Random.value <= dropChance)
+        {
+            Instantiate(shieldPowerUpPrefab, transform.position, Quaternion.identity);
+        }
+
         Destroy(gameObject);
     }
 
