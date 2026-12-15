@@ -24,9 +24,11 @@ public class HUDController : MonoBehaviour
 
     [Header("Laser heat")]
     public Image laserFill;             // Filled, Horizontal, Origin Left
+    public TMP_Text laserLevelText;     // Arrastra aquí LaserLevelText
     public Color laserNormalColor = new Color(0.3f, 0.9f, 1f);
     public Color laserHotColor = new Color(1f, 0.6f, 0.1f);
     public Color laserOverheatColor = new Color(1f, 0.15f, 0.15f);
+    public Color laserProTextColor = new Color(1f, 0.85f, 0.1f); // Dorado brillante para PRO
     public float blinkSpeed = 12f;
 
     [Header("Barrel roll")]
@@ -46,7 +48,8 @@ public class HUDController : MonoBehaviour
     SledWeapons weapons;
 
     int lastHealth, lastLives;
-    float flash, pulse;
+    float flash, pulse, laserPop;
+    bool laserWasPro = false;
     bool rollWasReady = true;
     Color bombTextColor = Color.white;
 
@@ -133,18 +136,40 @@ public class HUDController : MonoBehaviour
 
     void UpdateLaser()
     {
-        if (weapons == null || laserFill == null) return;
+        if (weapons == null) return;
 
-        float h = weapons.Heat01;
-        laserFill.fillAmount = 1f - h;   // Full = ready, empty = overheated
-
-        Color c = Color.Lerp(laserNormalColor, laserHotColor, h);
-        if (weapons.IsOverheated)
+        if (laserFill != null)
         {
-            float blink = 0.5f + 0.5f * Mathf.Sin(Time.time * blinkSpeed);
-            c = Color.Lerp(laserOverheatColor, Color.white, blink * 0.35f);
+            float h = weapons.Heat01;
+            laserFill.fillAmount = 1f - h;   // Full = ready, empty = overheated
+
+            Color c = Color.Lerp(laserNormalColor, laserHotColor, h);
+            if (weapons.IsOverheated)
+            {
+                float blink = 0.5f + 0.5f * Mathf.Sin(Time.time * blinkSpeed);
+                c = Color.Lerp(laserOverheatColor, Color.white, blink * 0.35f);
+            }
+            laserFill.color = c;
         }
-        laserFill.color = c;
+
+        if (laserLevelText != null)
+        {
+            bool isPro = weapons.HasLaserBoost;
+
+            // Detecta el instante en que pasas de NORMAL a PRO para hacer el pop
+            if (isPro && !laserWasPro)
+                laserPop = 1f;
+            laserWasPro = isPro;
+
+            laserPop = Mathf.MoveTowards(laserPop, 0f, 3.5f * Time.deltaTime);
+
+            laserLevelText.text = isPro ? "PRO" : "NORMAL";
+            laserLevelText.color = isPro ? laserProTextColor : new Color(0.85f, 0.85f, 0.85f, 0.8f);
+            laserLevelText.fontStyle = isPro ? FontStyles.Bold | FontStyles.Italic : FontStyles.Normal;
+
+            float baseScale = isPro ? 1.15f : 0.95f;
+            laserLevelText.rectTransform.localScale = Vector3.one * (baseScale + 0.35f * laserPop);
+        }
     }
 
     void UpdateRoll()
