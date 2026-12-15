@@ -329,7 +329,7 @@ MonoBehaviour:
     type: 3}
   laserPowerUpPrefab: {fileID: 3534273819607879479, guid: bbd3ddfc011eb2247979cba2418479c2,
     type: 3}
-  dropChance: 0.128
+  dropChance: 0.1
   appearTime: 0.5
   appearEffectPrefab: {fileID: 6441873369525384307, guid: 0f3d407feb92ebb49b98d0157de5008a,
     type: 3}
