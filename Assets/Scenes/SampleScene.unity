@@ -148685,62 +148685,75 @@ MonoBehaviour:
   firstDelay: 3
   fitToLevelDuration: 0
   levelDuration: 300
+  restartWaveFromStart: 1
+  respawnDelay: 2
   startWave: 0
   loop: 0
   waves:
-  - name: Grinchs
+  - name: 1- Grinchs
     duration: 20
     groups:
     - type: 0
       count: 10
       from: 0
       to: 1
-  - name: Jacks
+  - name: 2- Jacks
     duration: 30
     groups:
     - type: 1
-      count: 2
+      count: 13
       from: 0
       to: 1
-  - name: Krampus
-    duration: 30
+  - name: 3 - Krampus
+    duration: 20
     groups:
     - type: 2
       count: 5
       from: 0
       to: 1
-  - name: Mix
-    duration: 55
+  - name: 4- Mix
+    duration: 65
     groups:
     - type: 0
-      count: 6
+      count: 17
       from: 0
       to: 1
     - type: 1
-      count: 1
+      count: 10
       from: 0.2
       to: 1
     - type: 2
-      count: 1
+      count: 5
       from: 0.4
       to: 1
-  - name: Mix2
-    duration: 95
+  - name: 5 - Mix2
+    duration: 90
     groups:
     - type: 0
-      count: 6
+      count: 35
       from: 0
       to: 1
     - type: 1
-      count: 1
+      count: 22
       from: 0.2
       to: 1
     - type: 2
-      count: 1
+      count: 12
       from: 0.4
       to: 1
-  - name: FinalBoss
-    duration: 100
+  - name: 6 - Mix3
+    duration: 15
+    groups:
+    - type: 1
+      count: 2
+      from: 0
+      to: 0
+    - type: 2
+      count: 1
+      from: 0
+      to: 0
+  - name: 7 - FinalBoss
+    duration: 1000
     groups:
     - type: 3
       count: 1
@@ -200981,7 +200994,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -343, y: 369}
+  m_AnchoredPosition: {x: -408, y: 437}
   m_SizeDelta: {x: 304.495, y: 48.629}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &683875380
@@ -201031,8 +201044,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 20
-  m_fontSizeBase: 20
+  m_fontSize: 10
+  m_fontSizeBase: 10
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -521223,6 +521236,11 @@ PrefabInstance:
         type: 3}
       propertyPath: startHeight
       value: 47
+      objectReference: {fileID: 0}
+    - target: {fileID: 5447784195907718109, guid: bdfcb529799320b45aa29f35ea838ab8,
+        type: 3}
+      propertyPath: brakeDescent
+      value: 35
       objectReference: {fileID: 0}
     - target: {fileID: 5447784195907718109, guid: bdfcb529799320b45aa29f35ea838ab8,
         type: 3}
