@@ -40,6 +40,10 @@ public class BossChest : MonoBehaviour, IDamageable
     public GameObject deathEffectPrefab;
     public UnityEngine.Events.UnityEvent onDefeated;
 
+    [Header("Audio (optional)")]
+    public AudioClip biteSfx;
+    public bool stopMusicOnDeath = true;
+
     [HideInInspector] public Transform target;
 
     public int Health { get; private set; }
@@ -49,6 +53,7 @@ public class BossChest : MonoBehaviour, IDamageable
     Camera cam;
     Animator animator;
     PlayerHealth playerHealth;
+    bool bossMusicStarted;
 
     Vector2 curPos = new Vector2(0.5f, 0.5f), targetPos = new Vector2(0.5f, 0.5f), posVel;
     float curDepth, targetDepth, depthVel;
@@ -87,6 +92,12 @@ public class BossChest : MonoBehaviour, IDamageable
         discTex = MakeDisc();
         PlaceBoss();
         StartCoroutine(Fight());
+
+        if (!bossMusicStarted && AudioManager.Instance != null)
+        {
+            bossMusicStarted = true;
+            AudioManager.Instance.PlayBossMusic();
+        }
     }
 
     void FindCamera()
@@ -196,6 +207,9 @@ public class BossChest : MonoBehaviour, IDamageable
 
         yield return new WaitForSeconds(biteHitDelay);
 
+        if (biteSfx != null && AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(biteSfx);
+
         if (biteEffectPrefab != null)
         {
             Vector3 p = cam.ViewportToWorldPoint(new Vector3(zone.x, zone.y, BiteDepth()));
@@ -239,7 +253,14 @@ public class BossChest : MonoBehaviour, IDamageable
         if (phase != Phase.Vulnerable) return;
 
         Health -= damage;
-        if (Health <= 0) Die();
+        if (Health <= 0)
+        {
+            Die();
+        }
+        else if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayHit();
+        }
     }
 
     void Die()
@@ -247,6 +268,13 @@ public class BossChest : MonoBehaviour, IDamageable
         phase = Phase.Dead;
         StopAllCoroutines();
         HideMarker();
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayExplosion();
+            if (stopMusicOnDeath)
+                AudioManager.Instance.StopMusic();
+        }
 
         if (deathEffectPrefab != null)
             Destroy(Instantiate(deathEffectPrefab, transform.position, Quaternion.identity), 4f);
