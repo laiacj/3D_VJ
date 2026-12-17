@@ -38,6 +38,10 @@ public class GrinchEnemy : MonoBehaviour, IDamageable
     [Header("Health")]
     public int health = 20;   // 2 laser shots
 
+    [Header("Audio (optional)")]
+    public AudioClip appearSfx;
+    public AudioClip vanishSfx;
+
     [HideInInspector] public Transform target; // Set by the spawner
 
     State state = State.Spawning;
@@ -62,6 +66,9 @@ public class GrinchEnemy : MonoBehaviour, IDamageable
     void Start()
     {
         SpawnEffect(appearEffectPrefab);
+
+        if (appearSfx != null && AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(appearSfx);
     }
 
     void Update()
@@ -123,6 +130,9 @@ public class GrinchEnemy : MonoBehaviour, IDamageable
         state = State.Vanishing;
         vanishTimer = 0f;
         SpawnEffect(disappearEffectPrefab);
+
+        if (vanishSfx != null && AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(vanishSfx);
     }
 
     void UpdateVanishing()
@@ -233,6 +243,9 @@ public class GrinchEnemy : MonoBehaviour, IDamageable
 
         health.TakeDamage(damage);
 
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayExplosion();
+
         if (explosionPrefab != null)
         {
             GameObject fx = Instantiate(
@@ -254,7 +267,15 @@ public class GrinchEnemy : MonoBehaviour, IDamageable
         SpawnEffect(explosionPrefab);
 
         health -= damage;
-        if (health > 0) return;
+        if (health > 0)
+        {
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlayHit();
+            return;
+        }
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayExplosion();
 
         if (explosionPrefab != null)
         {

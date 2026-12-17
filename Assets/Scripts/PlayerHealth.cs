@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerHealth : MonoBehaviour
@@ -9,7 +11,12 @@ public class PlayerHealth : MonoBehaviour
     [Header("Lives")]
     public int maxLives = 3;
     public float respawnInvulnerability = 2f;   // Grace period after losing a life
+    public float respawnDelay = 1f;             // Seconds to wait before respawning / Game Over
     public bool drawDebugLabel = false;         // Old OnGUI text; the HUD replaces it
+
+    [Header("Death Effects")]
+    public GameObject deathEffectPrefab;
+    public bool hideSledWhileDead = true;
 
     public int currentHealth;
     public int lives;
@@ -27,9 +34,11 @@ public class PlayerHealth : MonoBehaviour
 
     float lastHitTime = -999f;
     float respawnShieldUntil;
+    bool isRespawning;
     Vector3 posicionInicial;
     SledController sled;
     SledWeapons weapons;
+    readonly List<Renderer> hiddenRenderers = new List<Renderer>();
 
     void Start()
     {
@@ -54,7 +63,7 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(int amount)
     {
-        if (IsGameOver || invulnerable || HasShield) return;
+        if (IsGameOver || isRespawning || invulnerable || HasShield) return;
         if (Time.time < lastHitTime + invulnerabilityTime) return;
         if (Time.time < respawnShieldUntil) return;
 
@@ -63,12 +72,13 @@ public class PlayerHealth : MonoBehaviour
         Debug.Log("Health: " + currentHealth);
 
         if (currentHealth <= 0)
-            LoseLife();
+            StartCoroutine(DeathSequence());
     }
 
-    void LoseLife()
+    IEnumerator DeathSequence()
     {
-        lives--;
+        isRespawning = true;
+        lives = Mathf.Max(0, lives - 1);
 
         if (weapons != null)
             weapons.ResetLaserBoost();
@@ -77,15 +87,63 @@ public class PlayerHealth : MonoBehaviour
         if (shieldVisual != null)
             shieldVisual.SetActive(false);
 
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayPlayerDeath();
+
+        if (deathEffectPrefab != null)
+        {
+            GameObject fx = Instantiate(deathEffectPrefab, transform.position, Quaternion.identity);
+            Destroy(fx, 3f);
+        }
+
+        bool sledWasEnabled = sled != null && sled.enabled;
+        bool weaponsWasEnabled = weapons != null && weapons.enabled;
+
+        if (sled != null) sled.enabled = false;
+        if (weapons != null) weapons.enabled = false;
+        if (hideSledWhileDead) SetSledVisible(false);
+
+        yield return new WaitForSeconds(respawnDelay);
+
         if (lives <= 0)
         {
-            lives = 0;
             IsGameOver = true;
-            return;
+            isRespawning = false;
+            yield break;
         }
 
         Respawn();
+
+        if (hideSledWhileDead) SetSledVisible(true);
+        if (sled != null) sled.enabled = sledWasEnabled;
+        if (weapons != null) weapons.enabled = weaponsWasEnabled;
+
         respawnShieldUntil = Time.time + respawnInvulnerability;
+        isRespawning = false;
+    }
+
+    void SetSledVisible(bool visible)
+    {
+        if (!visible)
+        {
+            hiddenRenderers.Clear();
+            foreach (Renderer r in GetComponentsInChildren<Renderer>(false))
+            {
+                if (r.enabled)
+                {
+                    r.enabled = false;
+                    hiddenRenderers.Add(r);
+                }
+            }
+        }
+        else
+        {
+            foreach (Renderer r in hiddenRenderers)
+            {
+                if (r != null) r.enabled = true;
+            }
+            hiddenRenderers.Clear();
+        }
     }
 
     void Respawn()
@@ -112,7 +170,7 @@ public class PlayerHealth : MonoBehaviour
 
     public void Heal(int amount)
     {
-        if (IsGameOver || amount <= 0) return;
+        if (IsGameOver || isRespawning || amount <= 0) return;
 
         currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
         Debug.Log($"Supply Ring recogido: +{amount} HP -> Health: {currentHealth}/{maxHealth}");
@@ -152,6 +210,8 @@ public class PlayerHealth : MonoBehaviour
 
     public void ActivateShield(float duration)
     {
+        if (IsGameOver || isRespawning) return;
+
         shieldTimer = duration;
         if (shieldVisual != null)
             shieldVisual.SetActive(true);

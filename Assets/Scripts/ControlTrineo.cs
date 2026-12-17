@@ -149,6 +149,9 @@ public class SledController : MonoBehaviour
             // Roll toward the side you're steering; right by default
             rollDir = Mathf.Abs(input.x) > 0.1f ? Mathf.Sign(input.x) : 1f;
             shieldTimer = rollDuration + shieldExtraTime;
+
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlayBarrelRoll();
         }
 
         if (rollTimer >= 0f)

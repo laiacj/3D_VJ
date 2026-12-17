@@ -13,6 +13,7 @@ public class LaserPowerUp : MonoBehaviour
     Collider sledCollider;
     Transform sledTransform;
     SledWeapons weapons;
+    bool collected;
 
     void Start()
     {
@@ -59,8 +60,14 @@ public class LaserPowerUp : MonoBehaviour
 
     void Collect()
     {
+        if (collected) return;
+        collected = true;
+
         if (weapons != null)
             weapons.ActivateLaserBoost();
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayPowerUp();
 
         Destroy(transform.root.gameObject);
     }

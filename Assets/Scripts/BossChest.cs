@@ -40,6 +40,14 @@ public class BossChest : MonoBehaviour, IDamageable
     public GameObject deathEffectPrefab;
     public UnityEngine.Events.UnityEvent onDefeated;
 
+    [Header("Audio (optional)")]
+    public AudioClip biteSfx;
+    public AudioClip loopSfx;
+    [Range(0f, 1f)] public float loopVolume = 0.6f;
+    public AudioClip deathSfx;
+    [Range(0f, 1f)] public float deathVolume = 1f;
+    public bool stopMusicOnDeath = true;
+
     [HideInInspector] public Transform target;
 
     public int Health { get; private set; }
@@ -49,6 +57,8 @@ public class BossChest : MonoBehaviour, IDamageable
     Camera cam;
     Animator animator;
     PlayerHealth playerHealth;
+    bool bossMusicStarted;
+    AudioSource loopSource;
 
     Vector2 curPos = new Vector2(0.5f, 0.5f), targetPos = new Vector2(0.5f, 0.5f), posVel;
     float curDepth, targetDepth, depthVel;
@@ -87,6 +97,13 @@ public class BossChest : MonoBehaviour, IDamageable
         discTex = MakeDisc();
         PlaceBoss();
         StartCoroutine(Fight());
+        StartLoopAudio();
+
+        if (!bossMusicStarted && AudioManager.Instance != null)
+        {
+            bossMusicStarted = true;
+            AudioManager.Instance.PlayBossMusic();
+        }
     }
 
     void FindCamera()
@@ -102,6 +119,9 @@ public class BossChest : MonoBehaviour, IDamageable
     void Update()
     {
         if (cam == null || phase == Phase.Dead) return;
+
+        if (loopSource != null)
+            loopSource.volume = loopVolume;
 
         Vector2 goal = targetPos;
         if (phase == Phase.Vulnerable)
@@ -196,6 +216,9 @@ public class BossChest : MonoBehaviour, IDamageable
 
         yield return new WaitForSeconds(biteHitDelay);
 
+        if (biteSfx != null && AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(biteSfx);
+
         if (biteEffectPrefab != null)
         {
             Vector3 p = cam.ViewportToWorldPoint(new Vector3(zone.x, zone.y, BiteDepth()));
@@ -239,20 +262,58 @@ public class BossChest : MonoBehaviour, IDamageable
         if (phase != Phase.Vulnerable) return;
 
         Health -= damage;
-        if (Health <= 0) Die();
+        if (Health <= 0)
+        {
+            Die();
+        }
+        else if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayHit();
+        }
     }
 
     void Die()
     {
         phase = Phase.Dead;
         StopAllCoroutines();
+        StopLoopAudio();
         HideMarker();
+
+        if (AudioManager.Instance != null)
+        {
+            if (deathSfx != null)
+                AudioManager.Instance.PlaySFX(deathSfx, deathVolume);
+            else
+                AudioManager.Instance.PlayExplosion();
+
+            if (stopMusicOnDeath)
+                AudioManager.Instance.StopMusic();
+        }
 
         if (deathEffectPrefab != null)
             Destroy(Instantiate(deathEffectPrefab, transform.position, Quaternion.identity), 4f);
 
         onDefeated.Invoke();
         Destroy(gameObject);
+    }
+
+    void StartLoopAudio()
+    {
+        if (loopSfx == null || phase == Phase.Dead) return;
+
+        loopSource = gameObject.AddComponent<AudioSource>();
+        loopSource.clip = loopSfx;
+        loopSource.loop = true;
+        loopSource.playOnAwake = false;
+        loopSource.spatialBlend = 0f;
+        loopSource.volume = loopVolume;
+        loopSource.Play();
+    }
+
+    void StopLoopAudio()
+    {
+        if (loopSource != null && loopSource.isPlaying)
+            loopSource.Stop();
     }
 
     float WorldRadius(float depth)
@@ -324,7 +385,11 @@ public class BossChest : MonoBehaviour, IDamageable
         return t;
     }
 
-    void OnDestroy() { HideMarker(); }
+    void OnDestroy()
+    {
+        HideMarker();
+        StopLoopAudio();
+    }
 
     void OnGUI()
     {

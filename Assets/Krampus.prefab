@@ -125,6 +125,9 @@ MonoBehaviour:
   shieldPowerUpPrefab: {fileID: 3534273819607879479, guid: 292c73119d0e8ea419e6d7e1b93d278c,
     type: 3}
   dropChance: 0.199
+  appearSfx: {fileID: 8300000, guid: b02673072ac7db845af38516c59ecc1a, type: 3}
+  attackSfx: {fileID: 8300000, guid: 0d89870ae64253e4cb43cc6041fb45b9, type: 3}
+  deathSfx: {fileID: 0}
   target: {fileID: 0}
 --- !u!1 &1284584022616616148
 GameObject:

@@ -91,11 +91,19 @@ MonoBehaviour:
   maxHealth: 1000
   vulnerableTime: 10
   driftAmount: 0.12
-  biteEffectPrefab: {fileID: 0}
-  deathEffectPrefab: {fileID: 0}
+  biteEffectPrefab: {fileID: 8078720523478869859, guid: 4f5fc4bbd01b03a4499a6ed77f175fc7,
+    type: 3}
+  deathEffectPrefab: {fileID: 2787556212050310887, guid: 57970c6bb711ec24b8d98424b1806f3b,
+    type: 3}
   onDefeated:
     m_PersistentCalls:
       m_Calls: []
+  biteSfx: {fileID: 8300000, guid: be1c8efedc6920b48af284a59745c97f, type: 3}
+  loopSfx: {fileID: 8300000, guid: 76514676588b98c4abd9a93ea4cd2606, type: 3}
+  loopVolume: 0.05
+  deathSfx: {fileID: 8300000, guid: 9428efd86e4f3d54f8028fca53554cc4, type: 3}
+  deathVolume: 0.05
+  stopMusicOnDeath: 1
   target: {fileID: 0}
 --- !u!1001 &2385989688957665464
 PrefabInstance:

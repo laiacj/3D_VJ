@@ -186,6 +186,8 @@ public class SledWeapons : MonoBehaviour
         Vector3 origin = MuzzlePosition();
         Vector3 dir = (GetAimPoint() - origin).normalized;
         float length = laserRange;
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayLaser();
 
         RaycastHit[] hits = Physics.SphereCastAll(origin, laserRadius, dir, laserRange, ~0,
                                                   QueryTriggerInteraction.Collide);
@@ -241,6 +243,9 @@ public class SledWeapons : MonoBehaviour
         bomb.radius = bombRadius;
         bomb.damage = bombDamage;
         bomb.Launch(dir * bombSpeed, target);
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayBombLaunch();
     }
 
     // ---------- Crosshair ----------
