@@ -1302,7 +1302,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Torna al men\xFA principal"
+  m_text: "Go back to\n main menu"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5b7b7d958b8a64346960ef03e9b13d27, type: 2}
   m_sharedMaterial: {fileID: 2215051329069599751, guid: 5b7b7d958b8a64346960ef03e9b13d27,
@@ -10135,7 +10135,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: TORNA A JUGAR
+  m_text: play
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5b7b7d958b8a64346960ef03e9b13d27, type: 2}
   m_sharedMaterial: {fileID: 2215051329069599751, guid: 5b7b7d958b8a64346960ef03e9b13d27,
