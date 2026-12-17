@@ -44,6 +44,8 @@ public class BossChest : MonoBehaviour, IDamageable
     public AudioClip biteSfx;
     public AudioClip loopSfx;
     [Range(0f, 1f)] public float loopVolume = 0.6f;
+    public AudioClip deathSfx;
+    [Range(0f, 1f)] public float deathVolume = 1f;
     public bool stopMusicOnDeath = true;
 
     [HideInInspector] public Transform target;
@@ -279,7 +281,11 @@ public class BossChest : MonoBehaviour, IDamageable
 
         if (AudioManager.Instance != null)
         {
-            AudioManager.Instance.PlayExplosion();
+            if (deathSfx != null)
+                AudioManager.Instance.PlaySFX(deathSfx, deathVolume);
+            else
+                AudioManager.Instance.PlayExplosion();
+
             if (stopMusicOnDeath)
                 AudioManager.Instance.StopMusic();
         }

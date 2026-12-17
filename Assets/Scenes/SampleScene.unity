@@ -353143,6 +353143,11 @@ PrefabInstance:
       propertyPath: musicVolume
       value: 0.005
       objectReference: {fileID: 0}
+    - target: {fileID: 4774777992808950642, guid: 69033a9b5aa704349bc2c370fa389e0e,
+        type: 3}
+      propertyPath: powerUpVolume
+      value: 0.1
+      objectReference: {fileID: 0}
     - target: {fileID: 4898023218426841672, guid: 69033a9b5aa704349bc2c370fa389e0e,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -562349,7 +562354,11 @@ MonoBehaviour:
   checkpointManager: {fileID: 0}
   maxLives: 3
   respawnInvulnerability: 2
+  respawnDelay: 1
   drawDebugLabel: 0
+  deathEffectPrefab: {fileID: 2787556212050310887, guid: 57970c6bb711ec24b8d98424b1806f3b,
+    type: 3}
+  hideSledWhileDead: 1
   currentHealth: 0
   lives: 0
   shieldVisual: {fileID: 794682553}
