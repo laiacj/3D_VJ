@@ -243,6 +243,9 @@ public class SledWeapons : MonoBehaviour
         bomb.radius = bombRadius;
         bomb.damage = bombDamage;
         bomb.Launch(dir * bombSpeed, target);
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayBombLaunch();
     }
 
     // ---------- Crosshair ----------

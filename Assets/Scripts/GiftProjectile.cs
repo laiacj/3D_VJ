@@ -8,6 +8,7 @@ public class GiftProjectile : MonoBehaviour
 
     Vector3 velocity;
     int damage;
+    bool hasHit;
 
     void Awake()
     {
@@ -37,10 +38,16 @@ public class GiftProjectile : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
+        if (hasHit) return;
+
         PlayerHealth health = other.GetComponentInParent<PlayerHealth>();
         if (health == null) return; // Ignore Jack, houses, etc.
 
+        hasHit = true;
         health.TakeDamage(damage);
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayExplosion();
 
         if (hitEffectPrefab != null)
         {

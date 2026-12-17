@@ -32,6 +32,8 @@ public class AudioManager : MonoBehaviour
     [Range(0f, 1f)] public float barrelRollVolume = 1f;
     public AudioClip playerDeathSfx;
     [Range(0f, 1f)] public float playerDeathVolume = 1f;
+    public AudioClip bombLaunchSfx;
+    [Range(0f, 1f)] public float bombLaunchVolume = 1f;
 
     private AudioSource musicSource;
     private AudioSource sfxSource;
@@ -186,4 +188,5 @@ public class AudioManager : MonoBehaviour
     public void PlayPowerUp() => PlaySFX(powerUpSfx, powerUpVolume);
     public void PlayBarrelRoll() => PlaySFX(barrelRollSfx, barrelRollVolume);
     public void PlayPlayerDeath() => PlaySFX(playerDeathSfx, playerDeathVolume);
+    public void PlayBombLaunch() => PlaySFX(bombLaunchSfx, bombLaunchVolume);
 }

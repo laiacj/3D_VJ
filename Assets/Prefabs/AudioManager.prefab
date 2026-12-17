@@ -58,8 +58,10 @@ MonoBehaviour:
   hitSfx: {fileID: 0}
   explosionSfx: {fileID: 8300000, guid: 981e252c36aeea94196b4d26993715c5, type: 3}
   powerUpSfx: {fileID: 8300000, guid: 88f33cb207f51e04db8ff221402eabe3, type: 3}
-  powerUpVolume: 0.5
+  powerUpVolume: 0.1
   barrelRollSfx: {fileID: 8300000, guid: 077248d35bf08bf4c8d8fa5ed87cb738, type: 3}
   barrelRollVolume: 0.05
   playerDeathSfx: {fileID: 8300000, guid: baf5dcb66761b88479b587c48a9edda3, type: 3}
   playerDeathVolume: 0.05
+  bombLaunchSfx: {fileID: 8300000, guid: ef38b5bda8506ee44842217d1899a663, type: 3}
+  bombLaunchVolume: 0.05
