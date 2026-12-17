@@ -174,7 +174,7 @@ public class AudioManager : MonoBehaviour
 
     public void PlayUIHover() => PlaySFX(uiHoverSfx, 0.7f);
     public void PlayUIClick() => PlaySFX(uiClickSfx, 1f);
-    public void PlayLaser() => PlaySFX(laserSfx, 0.6f);
+    public void PlayLaser() => PlaySFX(laserSfx, 0.005f);
     public void PlayHit() => PlaySFX(hitSfx, 0.9f);
-    public void PlayExplosion() => PlaySFX(explosionSfx, 1f);
+    public void PlayExplosion() => PlaySFX(explosionSfx, 0.01f);
 }

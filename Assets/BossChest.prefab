@@ -96,6 +96,10 @@ MonoBehaviour:
   onDefeated:
     m_PersistentCalls:
       m_Calls: []
+  biteSfx: {fileID: 8300000, guid: be1c8efedc6920b48af284a59745c97f, type: 3}
+  loopSfx: {fileID: 8300000, guid: 76514676588b98c4abd9a93ea4cd2606, type: 3}
+  loopVolume: 0.05
+  stopMusicOnDeath: 1
   target: {fileID: 0}
 --- !u!1001 &2385989688957665464
 PrefabInstance:

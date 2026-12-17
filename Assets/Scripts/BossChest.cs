@@ -42,6 +42,8 @@ public class BossChest : MonoBehaviour, IDamageable
 
     [Header("Audio (optional)")]
     public AudioClip biteSfx;
+    public AudioClip loopSfx;
+    [Range(0f, 1f)] public float loopVolume = 0.6f;
     public bool stopMusicOnDeath = true;
 
     [HideInInspector] public Transform target;
@@ -54,6 +56,7 @@ public class BossChest : MonoBehaviour, IDamageable
     Animator animator;
     PlayerHealth playerHealth;
     bool bossMusicStarted;
+    AudioSource loopSource;
 
     Vector2 curPos = new Vector2(0.5f, 0.5f), targetPos = new Vector2(0.5f, 0.5f), posVel;
     float curDepth, targetDepth, depthVel;
@@ -92,6 +95,7 @@ public class BossChest : MonoBehaviour, IDamageable
         discTex = MakeDisc();
         PlaceBoss();
         StartCoroutine(Fight());
+        StartLoopAudio();
 
         if (!bossMusicStarted && AudioManager.Instance != null)
         {
@@ -113,6 +117,9 @@ public class BossChest : MonoBehaviour, IDamageable
     void Update()
     {
         if (cam == null || phase == Phase.Dead) return;
+
+        if (loopSource != null)
+            loopSource.volume = loopVolume;
 
         Vector2 goal = targetPos;
         if (phase == Phase.Vulnerable)
@@ -267,6 +274,7 @@ public class BossChest : MonoBehaviour, IDamageable
     {
         phase = Phase.Dead;
         StopAllCoroutines();
+        StopLoopAudio();
         HideMarker();
 
         if (AudioManager.Instance != null)
@@ -281,6 +289,25 @@ public class BossChest : MonoBehaviour, IDamageable
 
         onDefeated.Invoke();
         Destroy(gameObject);
+    }
+
+    void StartLoopAudio()
+    {
+        if (loopSfx == null || phase == Phase.Dead) return;
+
+        loopSource = gameObject.AddComponent<AudioSource>();
+        loopSource.clip = loopSfx;
+        loopSource.loop = true;
+        loopSource.playOnAwake = false;
+        loopSource.spatialBlend = 0f;
+        loopSource.volume = loopVolume;
+        loopSource.Play();
+    }
+
+    void StopLoopAudio()
+    {
+        if (loopSource != null && loopSource.isPlaying)
+            loopSource.Stop();
     }
 
     float WorldRadius(float depth)
@@ -352,7 +379,11 @@ public class BossChest : MonoBehaviour, IDamageable
         return t;
     }
 
-    void OnDestroy() { HideMarker(); }
+    void OnDestroy()
+    {
+        HideMarker();
+        StopLoopAudio();
+    }
 
     void OnGUI()
     {

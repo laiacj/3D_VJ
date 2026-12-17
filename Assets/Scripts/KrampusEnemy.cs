@@ -36,6 +36,11 @@ public class KrampusEnemy : MonoBehaviour, IDamageable
     public GameObject shieldPowerUpPrefab;
     [Range(0f, 1f)] public float dropChance = 0.1f;
 
+    [Header("Audio (optional)")]
+    public AudioClip appearSfx;
+    public AudioClip attackSfx;
+    public AudioClip deathSfx;
+
     [HideInInspector] public Transform target;
 
     State state = State.Waiting;
@@ -120,6 +125,9 @@ public class KrampusEnemy : MonoBehaviour, IDamageable
             GameObject fx = Instantiate(appearEffectPrefab, transform.position, Quaternion.identity);
             Destroy(fx, 3f);
         }
+
+        if (appearSfx != null && AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(appearSfx);
     }
 
     Vector3 GetRailCenter()
@@ -225,6 +233,9 @@ public class KrampusEnemy : MonoBehaviour, IDamageable
             GameObject fx = Instantiate(attackEffectPrefab, transform.position, Quaternion.identity);
             Destroy(fx, 3f);
         }
+
+        if (attackSfx != null && AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(attackSfx);
     }
 
     void UpdateAttacking(Vector3 railCenter)
@@ -242,6 +253,9 @@ public class KrampusEnemy : MonoBehaviour, IDamageable
         {
             if (playerHealth != null)
                 playerHealth.TakeDamage(attackDamage);
+
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlayExplosion();
 
             if (hitEffectPrefab != null)
             {
@@ -263,11 +277,26 @@ public class KrampusEnemy : MonoBehaviour, IDamageable
     {
         if (!vulnerableToShots) return;
         health -= damage;
-        if (health <= 0) Die();
+        if (health <= 0)
+        {
+            Die();
+        }
+        else if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayHit();
+        }
     }
 
     void Die()
     {
+        if (AudioManager.Instance != null)
+        {
+            if (deathSfx != null)
+                AudioManager.Instance.PlaySFX(deathSfx);
+            else
+                AudioManager.Instance.PlayExplosion();
+        }
+
         if (deathEffectPrefab != null)
         {
             GameObject fx = Instantiate(deathEffectPrefab, transform.position, Quaternion.identity);

@@ -40,6 +40,10 @@ public class JackEnemy : MonoBehaviour, IDamageable
     public float appearSpin = 360f;              // Degrees of spin while appearing (0 = none)
     public GameObject appearEffectPrefab;        // Optional: smoke/poof from the pack
 
+    [Header("Audio (optional)")]
+    public AudioClip appearSfx;
+    public AudioClip throwSfx;
+
     Vector3 baseScale;
     float age;
 
@@ -72,6 +76,10 @@ public class JackEnemy : MonoBehaviour, IDamageable
             GameObject fx = Instantiate(appearEffectPrefab, transform.position, Quaternion.identity);
             Destroy(fx, 3f);
         }
+
+        if (appearSfx != null && AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(appearSfx);
+
         StartCoroutine(Behaviour());
     }
 
@@ -164,6 +172,9 @@ public class JackEnemy : MonoBehaviour, IDamageable
 
         gift.hitEffectPrefab = giftHitEffectPrefab;
         gift.Launch((aim - origin).normalized * giftSpeed, damage);
+
+        if (throwSfx != null && AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(throwSfx);
     }
 
     // Aim where the sled will be when the gift arrives
@@ -184,6 +195,9 @@ public class JackEnemy : MonoBehaviour, IDamageable
         health -= amount;
         if (health > 0)
         {
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlayHit();
+
             if (deathEffectPrefab != null)
             {
                 GameObject fx = Instantiate(deathEffectPrefab, transform.position, Quaternion.identity);
@@ -191,6 +205,9 @@ public class JackEnemy : MonoBehaviour, IDamageable
             }
             return;
         }
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayExplosion();
 
         if (deathEffectPrefab != null)
         {
