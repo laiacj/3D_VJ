@@ -52,8 +52,8 @@ MonoBehaviour:
   musicVolume: 0.005
   fadeDuration: 1.2
   sfxVolume: 0.8
-  uiHoverSfx: {fileID: 0}
-  uiClickSfx: {fileID: 0}
-  laserSfx: {fileID: 0}
-  hitSfx: {fileID: 0}
-  explosionSfx: {fileID: 0}
+  uiHoverSfx: {fileID: 8300000, guid: 52735f3b0fa8aed4cab0048b2cdecd14, type: 3}
+  uiClickSfx: {fileID: 8300000, guid: c1789460948f079438adad59a1f128c3, type: 3}
+  laserSfx: {fileID: 8300000, guid: a1be60b3a4f92ca47be2c1ba791d2bb1, type: 3}
+  hitSfx: {fileID: 8300000, guid: c56bd882fafaaab408eeb05cd46f8480, type: 3}
+  explosionSfx: {fileID: 8300000, guid: 981e252c36aeea94196b4d26993715c5, type: 3}
