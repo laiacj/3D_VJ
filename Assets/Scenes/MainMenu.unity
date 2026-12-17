@@ -1839,7 +1839,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -2609,6 +2609,16 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: AudioManager
+      objectReference: {fileID: 0}
+    - target: {fileID: 4774777992808950642, guid: 69033a9b5aa704349bc2c370fa389e0e,
+        type: 3}
+      propertyPath: musicVolume
+      value: 0.003
+      objectReference: {fileID: 0}
+    - target: {fileID: 4774777992808950642, guid: 69033a9b5aa704349bc2c370fa389e0e,
+        type: 3}
+      propertyPath: powerUpVolume
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 4898023218426841672, guid: 69033a9b5aa704349bc2c370fa389e0e,
         type: 3}

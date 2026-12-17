@@ -20,6 +20,7 @@ public class ShieldPowerUp : MonoBehaviour
     SledController sledController;
     Transform sledTransform;
     PlayerHealth playerHealth;
+    bool collected;
 
     void Start()
     {
@@ -81,8 +82,14 @@ public class ShieldPowerUp : MonoBehaviour
 
     void Collect()
     {
+        if (collected) return;
+        collected = true;
+
         if (playerHealth != null)
             playerHealth.ActivateShield(shieldDuration);
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayPowerUp();
 
         Destroy(transform.root.gameObject);
     }

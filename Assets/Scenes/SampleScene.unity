@@ -611956,6 +611956,16 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 593283634105610056, guid: 4864d72417fa6fe4785d1da25a5ac53e,
+        type: 3}
+      propertyPath: checkpointSfx
+      value: 
+      objectReference: {fileID: 8300000, guid: 49493d4b90100644e9cba742a75c4274, type: 3}
+    - target: {fileID: 593283634105610056, guid: 4864d72417fa6fe4785d1da25a5ac53e,
+        type: 3}
+      propertyPath: finalCheckpointSfx
+      value: 
+      objectReference: {fileID: 8300000, guid: 49493d4b90100644e9cba742a75c4274, type: 3}
     - target: {fileID: 1528264982486900251, guid: 4864d72417fa6fe4785d1da25a5ac53e,
         type: 3}
       propertyPath: m_Name
@@ -612074,6 +612084,7 @@ MonoBehaviour:
   checkpoint1: {fileID: 2092512729}
   checkpoint2: {fileID: 2092512728}
   checkpoint3: {fileID: 2092512727}
+  bossCheckpointIndex: -1
 --- !u!1001 &2092539328
 PrefabInstance:
   m_ObjectHideFlags: 0

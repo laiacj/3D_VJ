@@ -16,6 +16,7 @@ public class SupplyRingPowerUp : MonoBehaviour
     Collider sledCollider;
     Transform sledTransform;
     PlayerHealth playerHealth;
+    bool collected;
 
     void Start()
     {
@@ -61,8 +62,14 @@ public class SupplyRingPowerUp : MonoBehaviour
 
     void Collect()
     {
+        if (collected) return;
+        collected = true;
+
         if (playerHealth != null)
             playerHealth.Heal(healAmount);
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayPowerUp();
 
         Destroy(transform.root.gameObject);
     }

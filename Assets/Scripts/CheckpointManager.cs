@@ -2,6 +2,11 @@ using UnityEngine;
 
 public class CheckpointManager : MonoBehaviour
 {
+    [Header("Audio (optional)")]
+    public AudioClip checkpointSfx;
+    public AudioClip finalCheckpointSfx; // Opcional: si lo dejas vacío, suena checkpointSfx
+    [Range(0f, 1f)] public float checkpointVolume = 1f;
+
     Checkpoint[] checkpoints;
     int siguiente = 0;
 
@@ -21,7 +26,22 @@ public class CheckpointManager : MonoBehaviour
         if (c.indice != siguiente) return;
         siguiente++;
         Debug.Log("Checkpoint " + siguiente + " de " + checkpoints.Length);
-        if (siguiente >= checkpoints.Length) Debug.Log("Circuito completado");
+
+        if (siguiente >= checkpoints.Length)
+        {
+            Debug.Log("Circuito completado");
+            if (AudioManager.Instance != null)
+            {
+                AudioClip clip = finalCheckpointSfx != null ? finalCheckpointSfx : checkpointSfx;
+                if (clip != null)
+                    AudioManager.Instance.PlaySFX(clip, checkpointVolume);
+            }
+        }
+        else if (checkpointSfx != null && AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlaySFX(checkpointSfx, checkpointVolume);
+        }
+
         Mostrar();
     }
 
