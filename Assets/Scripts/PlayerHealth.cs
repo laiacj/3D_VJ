@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PlayerHealth : MonoBehaviour
 {
@@ -109,6 +110,7 @@ public class PlayerHealth : MonoBehaviour
         {
             IsGameOver = true;
             isRespawning = false;
+            SceneManager.LoadScene("GameOver");
             yield break;
         }
 

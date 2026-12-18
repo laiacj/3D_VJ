@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class BossChest : MonoBehaviour, IDamageable
 {
@@ -39,6 +40,8 @@ public class BossChest : MonoBehaviour, IDamageable
     public GameObject biteEffectPrefab;
     public GameObject deathEffectPrefab;
     public UnityEngine.Events.UnityEvent onDefeated;
+    public string victorySceneName = "Victory";
+    public float victoryDelay = 3f;
 
     [Header("Audio (optional)")]
     public AudioClip biteSfx;
@@ -274,6 +277,7 @@ public class BossChest : MonoBehaviour, IDamageable
 
     void Die()
     {
+        if (phase == Phase.Dead) return; // Evita que se llame dos veces
         phase = Phase.Dead;
         StopAllCoroutines();
         StopLoopAudio();
@@ -294,7 +298,20 @@ public class BossChest : MonoBehaviour, IDamageable
             Destroy(Instantiate(deathEffectPrefab, transform.position, Quaternion.identity), 4f);
 
         onDefeated.Invoke();
-        Destroy(gameObject);
+
+        // Oculta visualmente el cofre y desactiva sus colisiones (incluyendo hijos)
+        foreach (Renderer r in GetComponentsInChildren<Renderer>())
+            r.enabled = false;
+        foreach (Collider c in GetComponentsInChildren<Collider>())
+            c.enabled = false;
+
+        // Espera victoryDelay segundos y cambia a la escena Victory
+        Invoke(nameof(LoadVictoryScene), victoryDelay);
+    }
+
+    void LoadVictoryScene()
+    {
+        SceneManager.LoadScene(victorySceneName);
     }
 
     void StartLoopAudio()
