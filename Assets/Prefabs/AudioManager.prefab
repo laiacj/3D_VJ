@@ -65,3 +65,5 @@ MonoBehaviour:
   playerDeathVolume: 0.05
   bombLaunchSfx: {fileID: 8300000, guid: ef38b5bda8506ee44842217d1899a663, type: 3}
   bombLaunchVolume: 0.05
+  gameOverSfx: {fileID: 8300000, guid: 7295893a0017cc7479ca955e90fa1266, type: 3}
+  gameOverVolume: 0.05

@@ -12,6 +12,10 @@ public class GameOverMenu : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         Time.timeScale = 1f;
+        AudioListener.pause = false;
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayGameOverMusic();
     }
 
     public void RestartGame()

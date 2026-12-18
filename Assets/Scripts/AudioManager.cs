@@ -10,10 +10,11 @@ public class AudioManager : MonoBehaviour
     public string menuSceneName = "MainMenu";
     public string gameSceneName = "SampleScene";
 
-    [Header("Music Clips (3 Phases)")]
+    [Header("Music Clips (4 Phases)")]
     public AudioClip menuMusic;
     public AudioClip mainMusic;
     public AudioClip bossMusic;
+    public AudioClip gameOverMusic;
 
     [Header("Music Settings")]
     [Range(0f, 1f)] public float musicVolume = 0.5f;
@@ -100,6 +101,7 @@ public class AudioManager : MonoBehaviour
     public void PlayMenuMusic() => PlayMusic(menuMusic);
     public void PlayMainMusic() => PlayMusic(mainMusic);
     public void PlayBossMusic() => PlayMusic(bossMusic);
+    public void PlayGameOverMusic() => PlayMusic(gameOverMusic);
 
     public void PlayMusic(AudioClip newClip)
     {
