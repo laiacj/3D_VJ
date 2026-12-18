@@ -50,7 +50,7 @@ MonoBehaviour:
   mainMusic: {fileID: 8300000, guid: a487f4da07385884db1489cec3abca24, type: 3}
   bossMusic: {fileID: 8300000, guid: 396e7dda164ddf14f8195c9bc9360c71, type: 3}
   gameOverMusic: {fileID: 8300000, guid: 7295893a0017cc7479ca955e90fa1266, type: 3}
-  musicVolume: 0.05
+  musicVolume: 0.01
   fadeDuration: 1.2
   sfxVolume: 0.8
   uiHoverSfx: {fileID: 8300000, guid: 52735f3b0fa8aed4cab0048b2cdecd14, type: 3}
@@ -61,10 +61,10 @@ MonoBehaviour:
   powerUpSfx: {fileID: 8300000, guid: 88f33cb207f51e04db8ff221402eabe3, type: 3}
   powerUpVolume: 0.1
   barrelRollSfx: {fileID: 8300000, guid: 077248d35bf08bf4c8d8fa5ed87cb738, type: 3}
-  barrelRollVolume: 0.05
+  barrelRollVolume: 0.1
   playerDeathSfx: {fileID: 8300000, guid: baf5dcb66761b88479b587c48a9edda3, type: 3}
-  playerDeathVolume: 0.05
+  playerDeathVolume: 0.1
   bombLaunchSfx: {fileID: 8300000, guid: ef38b5bda8506ee44842217d1899a663, type: 3}
-  bombLaunchVolume: 0.05
+  bombLaunchVolume: 0.1
   victorySfx: {fileID: 8300000, guid: 1b25b50ac414f7b409bd36f203c89683, type: 3}
-  victoryVolume: 0.05
+  victoryVolume: 0.1

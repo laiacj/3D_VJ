@@ -35,4 +35,14 @@ public class MainMenu : MonoBehaviour
         if (creditsPanel != null) creditsPanel.SetActive(false);
         if (mainPanel != null) mainPanel.SetActive(true);
     }
+
+    public void ExitGame()
+    {
+        Debug.Log("Saliendo del juego...");
+        Application.Quit();
+
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#endif
+    }
 }
