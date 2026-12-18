@@ -7,6 +7,10 @@ public class GameOverMenu : MonoBehaviour
     public string gameSceneName = "SampleScene";
     public string mainMenuSceneName = "MainMenu";
 
+    [Header("Audio")]
+    public bool isVictory = false;
+    public bool stopMusicOnVictory = true;
+
     void Start()
     {
         Cursor.lockState = CursorLockMode.None;
@@ -15,7 +19,19 @@ public class GameOverMenu : MonoBehaviour
         AudioListener.pause = false;
 
         if (AudioManager.Instance != null)
-            AudioManager.Instance.PlayGameOverMusic();
+        {
+            if (isVictory)
+            {
+                if (stopMusicOnVictory)
+                    AudioManager.Instance.StopMusic();
+
+                AudioManager.Instance.PlayVictory();
+            }
+            else
+            {
+                AudioManager.Instance.PlayGameOverMusic();
+            }
+        }
     }
 
     public void RestartGame()

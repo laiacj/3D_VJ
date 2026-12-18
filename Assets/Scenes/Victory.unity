@@ -2900,6 +2900,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   gameSceneName: SampleScene
   mainMenuSceneName: MainMenu
+  isVictory: 1
+  stopMusicOnVictory: 1
 --- !u!4 &255989228
 Transform:
   m_ObjectHideFlags: 0
