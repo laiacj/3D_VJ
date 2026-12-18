@@ -40,6 +40,7 @@ public class PauseMenu : MonoBehaviour
             sledWeapons.enabled = false; // Apaga el láser mientras estás en pausa
 
         Time.timeScale = 0f;
+        AudioListener.pause = true;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
@@ -53,12 +54,19 @@ public class PauseMenu : MonoBehaviour
         if (sledWeapons != null)
             sledWeapons.enabled = true; // Vuelve a activar el láser
 
+        AudioListener.pause = false;
         Time.timeScale = 1f;
     }
 
     public void GoToMainMenu()
     {
+        AudioListener.pause = false;
         Time.timeScale = 1f;
         SceneManager.LoadScene(mainMenuSceneName);
+    }
+
+    void OnDestroy()
+    {
+        AudioListener.pause = false;
     }
 }

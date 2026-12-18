@@ -60,6 +60,7 @@ public class AudioManager : MonoBehaviour
         sfxSource.loop = false;
         sfxSource.playOnAwake = false;
         sfxSource.volume = 1f; // Scaled per clip in PlaySFX
+        sfxSource.ignoreListenerPause = true; // Permite que sigan sonando los botones en pausa
 
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
