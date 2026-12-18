@@ -151,8 +151,8 @@ QualitySettings:
     terrainDetailDensityScale: 1
     terrainBasemapDistance: 1000
     terrainDetailDistance: 80
-    terrainTreeDistance: 5000
-    terrainBillboardStart: 100
+    terrainTreeDistance: 600
+    terrainBillboardStart: 400
     terrainFadeLength: 5
     terrainMaxTrees: 50
     excludedTargetPlatforms: []
