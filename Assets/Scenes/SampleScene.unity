@@ -147113,6 +147113,7 @@ GameObject:
   - component: {fileID: 504054661}
   - component: {fileID: 504054660}
   - component: {fileID: 504054659}
+  - component: {fileID: 504054662}
   m_Layer: 5
   m_Name: BtnContinue
   m_TagString: Untagged
@@ -147234,6 +147235,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 504054657}
   m_CullTransparentMesh: 1
+--- !u!114 &504054662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 504054657}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9c41a83b4cacba42bd0580a84e80384, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &504302373 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 265591253760320404, guid: 17baadd2d44e62d4e8a91e885ce4144e,
@@ -353368,7 +353381,7 @@ PrefabInstance:
     - target: {fileID: 4774777992808950642, guid: 69033a9b5aa704349bc2c370fa389e0e,
         type: 3}
       propertyPath: musicVolume
-      value: 0.005
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 4774777992808950642, guid: 69033a9b5aa704349bc2c370fa389e0e,
         type: 3}
@@ -405314,6 +405327,7 @@ GameObject:
   - component: {fileID: 1387874414}
   - component: {fileID: 1387874413}
   - component: {fileID: 1387874412}
+  - component: {fileID: 1387874415}
   m_Layer: 5
   m_Name: BtnMainMenu
   m_TagString: Untagged
@@ -405435,6 +405449,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1387874410}
   m_CullTransparentMesh: 1
+--- !u!114 &1387874415
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1387874410}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9c41a83b4cacba42bd0580a84e80384, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!4 &1388008648 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5037159495807347390, guid: 4eeb20c070914254b90c9d79c08ef5e4,

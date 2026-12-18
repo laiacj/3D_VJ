@@ -49,7 +49,7 @@ MonoBehaviour:
   menuMusic: {fileID: 8300000, guid: 26b6823f34523ad41b735a55eb94dfb6, type: 3}
   mainMusic: {fileID: 8300000, guid: a487f4da07385884db1489cec3abca24, type: 3}
   bossMusic: {fileID: 8300000, guid: 396e7dda164ddf14f8195c9bc9360c71, type: 3}
-  musicVolume: 0.003
+  musicVolume: 0.05
   fadeDuration: 1.2
   sfxVolume: 0.8
   uiHoverSfx: {fileID: 8300000, guid: 52735f3b0fa8aed4cab0048b2cdecd14, type: 3}
